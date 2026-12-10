@@ -66,7 +66,7 @@ function frameChanged(){dirty=true;schedule()}
 window.addEventListener('resize',frameChanged,{passive:true});
 window.visualViewport?.addEventListener('resize',frameChanged,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;lastFrame=0;endSweep()}else{refreshTheme();invalidate()}});
-systemDark.addEventListener?.('change',refreshTheme);reduced.addEventListener?.('change',()=>{refreshTheme();invalidate()});reducedGlass.addEventListener?.('change',invalidate);
+systemDark.addEventListener?.('change',refreshTheme);reduced.addEventListener?.('change',()=>{if(reduced.matches)endSweep();refreshTheme();invalidate()});reducedGlass.addEventListener?.('change',invalidate);
 $('appearance-options').addEventListener('click',e=>{const btn=e.target.closest('[data-theme-choice]');if(!btn||!modes.has(btn.dataset.themeChoice))return;state.settings.appearance=btn.dataset.themeChoice;save();refreshTheme();invalidate()});
 $('contrast-toggle').onclick=()=>{state.settings.strongContrast=!state.settings.strongContrast;save();refreshTheme();invalidate()};
 $('ambient-toggle').onclick=()=>{state.settings.ambient=state.settings.ambient===false;save();refreshTheme();invalidate()};
@@ -80,20 +80,22 @@ const oldAll=renderAll;renderAll=function(){oldAll();refreshTheme();invalidate()
 // is blurred under the travelling wave and receives a physical impulse.
 const SWEEP_STYLE={type:'center',anticipation:.15,travel:2.15,launchGap:0,linger:-.38,rimFade:1.7,returnSpeed:1.45,pull:14.4,inhale:33.6,gatherGlow:0,gatherDots:0,amplitude:26,lensWidth:95,aberration:.48,swell:13.2,blur:13,blurAhead:54,blurBehind:144,lead:100,tail:205,strength:.83,rimWidth:15,rimUnevenness:1,rimStrength:.83,rimSoftness:180,cornerRadius:30,rimPulse:.65,hairlineWidth:1.5,hairlineOpacity:.85,hairlineWhite:.9,hairlineLinger:.12,hairlineFade:1.7,orientation:.5,particleCount:48,particleSize:1.8,particleReach:95,particleFlight:18,particleGap:11,particleLife:1.8,particleSpread:.64};
 const band=document.createElement('div'),shock=document.createElement('div');band.className='mimo-wave-band';shock.className='mimo-shock-rim';for(const el of [band,shock]){el.setAttribute('aria-hidden','true');document.body.append(el)}
+const CELEBRATION_EVENTS=new Set(['focus','purchase','adopt','journey','mission']);
 let cssFallback=null;
-function endSweep(){if(!sweep)return;sweep=null;root.classList.remove('mimo-sweeping');band.style.opacity='0';waveCanvas.style.opacity='0';if(particleCtx){particleCtx.setTransform(1,0,0,1,0,0);particleCtx.clearRect(0,0,pw,ph)}if(waveGPU){const g=waveGPU.gl;g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT)}shock.classList.remove('active');cssFallback?.remove();cssFallback=null}
+function endSweep(){if(!sweep)return;sweep=null;root.classList.remove('mimo-sweeping','mimo-impact');delete root.dataset.impact;band.style.opacity='0';waveCanvas.style.opacity='0';if(particleCtx){particleCtx.setTransform(1,0,0,1,0,0);particleCtx.clearRect(0,0,pw,ph)}if(waveGPU){const g=waveGPU.gl;g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT)}shock.classList.remove('active');cssFallback?.remove();cssFallback=null}
 function haptic(kind){if(state.settings.haptics===false)return;const strong=kind!=='start'&&kind!=='mission';if(hasNative()){nativeSend({type:'haptic',kind:strong?'success':'light'});return}try{navigator.vibrate?.(strong?[24,35,32,42,18]:[12,22,16])}catch{}}
-function celebrate(kind='focus',source){
+function celebrate(kind,source){
+ if(!CELEBRATION_EVENTS.has(kind))return;
  if(sweep&&performance.now()-sweep.at<350)return;
  haptic(kind);if(reduced.matches||state.settings.motion===false||document.hidden)return;endSweep();resize();
- let rect=source?.getBoundingClientRect?.();if(!rect&&kind==='focus')rect=document.querySelector('.clock')?.getBoundingClientRect();if(!rect&&kind==='start')rect=$('slide-start')?.getBoundingClientRect();if(!rect||rect.width===0||rect.bottom<0||rect.top>H)rect={left:W*.5-25,top:H*.55-25,width:50,height:50};
+ let rect=source?.getBoundingClientRect?.();if(!rect&&kind==='focus')rect=document.querySelector('.clock')?.getBoundingClientRect();if(!rect||rect.width===0||rect.bottom<0||rect.top>H)rect={left:W*.5-25,top:H*.55-25,width:50,height:50};
  const x=bound(rect.left+rect.width/2,18,W-18),y=bound(rect.top+rect.height/2,18,H-18);
- const palette=kind==='adopt'||kind==='journey'?['#dfac55','#7fcbac','#a9b4f8','#fff5cc']:kind==='mission'||kind==='task'?['#299b88','#7dd5b3','#ebc672','#e9fae6']:[theme.p.accent,theme.p.fish[0],theme.p.fish[2],lighten(theme.p.fish[1],.65)];
- const style={...SWEEP_STYLE,travel:kind==='start'?1.0:1.55,particleLife:kind==='start'?0.85:1.4,strength:kind==='start'?.36:.63,rimStrength:.65,particleCount:kind==='start'?14:32};
+ const palette=kind==='adopt'||kind==='journey'?['#dfac55','#7fcbac','#a9b4f8','#fff5cc']:kind==='mission'?['#299b88','#7dd5b3','#ebc672','#e9fae6']:[theme.p.accent,theme.p.fish[0],theme.p.fish[2],lighten(theme.p.fish[1],.65)];
+ const style={...SWEEP_STYLE,travel:1.55,particleLife:1.4,strength:.71,rimStrength:.75,particleCount:36};
  sweep={at:performance.now(),kind,x,y,style,source:{x:x-11,y:y-11,w:22,h:22},palette,field:new Float32Array(19),particles:makeParticles(style),spot:{x:0,y:0,a:0}};
- root.classList.add('mimo-sweeping');waveCanvas.style.opacity=waveGPU?(kind==='start'?'.38':'.68'):'0';band.style.opacity='1';shock.style.setProperty('--shock-color',palette[1]);shock.classList.remove('active');void shock.offsetWidth;shock.classList.add('active');
- // Never transform the app or fixed navigation: on iOS this causes viewport
- // jumps and changes the containing block. Only the small success halo moves.
+ root.classList.add('mimo-sweeping');root.dataset.impact=kind;root.classList.add('mimo-impact');waveCanvas.style.opacity=waveGPU?'.76':'0';band.style.opacity='1';shock.style.setProperty('--shock-color',palette[1]);shock.classList.remove('active');void shock.offsetWidth;shock.classList.add('active');
+ // A synchronized, bounded CSS translate moves independent visual layers.
+ // The document/viewport and the fixed navigation's containing block stay put.
  if(!waveGPU){cssFallback=document.createElement('div');cssFallback.className='mimo-sweep-fallback';cssFallback.style.setProperty('--wave-a',palette[0]);cssFallback.style.setProperty('--wave-b',palette[1]);cssFallback.style.setProperty('--wave-c',palette[2]);document.body.append(cssFallback)}dirty=true;schedule();
 }
 function drawSweep(now){

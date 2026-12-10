@@ -403,3 +403,63 @@ html.mimo-atmosphere-ready[data-contrast=high][data-appearance] .nav.mimo-lens-g
 @media(max-width:375px){
  html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group button,html.mimo-atmosphere-ready[data-appearance] .nav .mimo-menu-lens .mimo-lens-content{font-size:10px}
 }
+
+/* v10.2 - shared icon metrics for real controls and moving lens content. */
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group{
+ --nav-icon-size:22px;--nav-icon-row:27px;--nav-label-row:15px;--nav-control-height:58px;
+}
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group button{
+ display:grid;place-items:center;align-content:center;box-sizing:border-box;
+ min-height:var(--nav-control-height);height:var(--nav-control-height);
+ padding:0;gap:0;
+}
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group .mimo-menu-label{
+ display:grid;grid-template-rows:var(--nav-icon-row) var(--nav-label-row);gap:3px;
+ align-content:center;justify-items:center;align-items:center;
+ height:45px;width:100%;padding:0;box-sizing:border-box;line-height:15px;
+ font-variant-numeric:normal;
+}
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group .nav-icon{
+ display:grid;place-items:center;flex:none;width:var(--nav-icon-row);height:var(--nav-icon-row);
+ min-width:var(--nav-icon-row);margin:0;padding:0;background:none!important;border:0;border-radius:0;
+}
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group .nav-icon svg{
+ display:block;flex:none;width:var(--nav-icon-size);height:var(--nav-icon-size);
+ min-width:var(--nav-icon-size);margin:0;stroke-width:1.8;overflow:visible;
+}
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group .nav-label{
+ display:block;min-width:0;max-width:100%;height:var(--nav-label-row);
+ line-height:var(--nav-label-row);font-size:inherit;font-weight:inherit;white-space:nowrap;text-align:center;
+}
+html.mimo-atmosphere-ready[data-appearance] .nav.mimo-lens-group .mimo-lens-content{display:grid;place-items:center}
+html.mimo-atmosphere-ready[data-appearance] :is(.chip,.primary,.secondary,.square,.sheet-head button) svg{flex:none;vertical-align:middle}
+html.mimo-atmosphere-ready[data-appearance] :is(button.chip,button.primary,button.secondary) > span[data-icon]{
+ display:inline-grid;place-items:center;flex:none;line-height:0;vertical-align:middle
+}
+html.mimo-atmosphere-ready[data-appearance] :is(.square,.sheet-head button)[data-icon]{
+ display:grid;place-items:center;flex-shrink:0;padding:0
+}
+html.mimo-atmosphere-ready[data-appearance] :is(.square,.sheet-head button)[data-icon] > svg{
+ display:block;margin:auto;width:18px;height:18px
+}
+/* Only a confirmed achievement applies an impact. Translate direct visual
+   layers together, not body/html: no new document-level containing block,
+   no scroll position changes, and no interference with the menu spring. */
+@keyframes mimo-achievement-impact{
+ 0%,100%{translate:0 0}
+ 8%{translate:5px -3px}
+ 17%{translate:-6px 3px}
+ 26%{translate:5px 2px}
+ 35%{translate:-4px -3px}
+ 46%{translate:3px 2px}
+ 57%{translate:-2px -1px}
+ 69%{translate:1.5px 1px}
+ 82%{translate:-.5px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ html.mimo-impact:not([data-motion=off]) body > :is(.app,.nav,#mimo-atmosphere,#mimo-sweep-canvas,#mimo-particles,.mimo-wave-band,.mimo-sweep-fallback),
+ html.mimo-impact:not([data-motion=off]) body > .sheet-back.show > .sheet,
+ html.mimo-impact:not([data-motion=off]) body > .toast.show{
+  animation:mimo-achievement-impact 510ms 90ms linear both;
+ }
+}
