@@ -1,0 +1,3 @@
+# Mimo — art pipeline
+
+The pet room is an original isometric illustration generated from the actual Anatomy geometry kit by Ryan (MIT), vendored in `vendor/`. Source: https://github.com/wheresryan22/anatomy. Run `node art/build-pet-room.mjs` to regenerate the standalone SVG and room data. The room data is embedded in `index.html` to keep the webapp offline and dependency-free. Avatar and wardrobe use a separate layered vector rig with clipped garments and consistent accessory anchor points; the Anatomy kit is designed for solid technical/isometric objects, not human anatomy. The sprite remains a separate foreground layer. No user photo is included.
