@@ -12,14 +12,37 @@ window.MimoMenus=(()=>{
   if(!root||registry.has(root))return registry.get(root);
   if(root.id==='duration-options'&&dynamic)dynamic.destroy();
   root.classList.add('mimo-lens-group');root.querySelector(':scope > .glass-lens')?.remove();
-  const lens=document.createElement('span');lens.className='glass-lens mimo-menu-lens';lens.setAttribute('aria-hidden','true');root.prepend(lens);
+  const lens=document.createElement('span');lens.className='glass-lens mimo-menu-lens';lens.setAttribute('aria-hidden','true');const movingLabel=document.createElement('span');movingLabel.className='mimo-lens-content';lens.append(movingLabel);root.prepend(lens);
   const abort=new AbortController(),opts={signal:abort.signal};
-  let boxes=[],buttons=[],width=0,selected=-1,preview=-1,center=0,target=0,w=0,tw=0,v=0,wv=0,last=0,raf=0,down=null,initialized=false,blocked=0;
+  let boxes=[],buttons=[],width=0,selected=-1,preview=-1,center=0,target=0,w=0,tw=0,v=0,wv=0,last=0,raf=0,down=null,initialized=false,blocked=0,labelIndex=-2,labelSource=null;
   const chosen=()=>buttons.findIndex(b=>b.classList.contains('active')||b.classList.contains('selected')||b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-current')==='page');
+  function wrapLabel(button){
+   let label=button.querySelector(':scope > .mimo-menu-label');
+   if(!label){label=document.createElement('span');label.className='mimo-menu-label';while(button.firstChild)label.append(button.firstChild);button.append(label)}
+   return label;
+  }
+  function setLabel(i){
+   const button=buttons[i];if(!button){if(labelIndex!==-1){labelIndex=-1;labelSource=null;movingLabel.replaceChildren()}return}
+   if(labelIndex===i&&labelSource===button)return;
+   labelIndex=i;labelSource=button;const copy=wrapLabel(button).cloneNode(true);
+   copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+   movingLabel.replaceChildren(copy);
+   if(!reduced()&&movingLabel.animate)movingLabel.animate([{opacity:.55,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:140,easing:'ease-out'});
+  }
   function draw(){
    const g=geometry(center,w,width);root.style.setProperty('--lens-x',g.x.toFixed(2)+'px');root.style.setProperty('--lens-w',g.w.toFixed(2)+'px');
    root.style.setProperty('--lens-glint',clamp(42+v*.035,18,82)+'%');
    root.style.setProperty('--lens-scale','1');root.style.setProperty('--lens-squash','1');
+   const i=down?preview:selected;setLabel(i);
+   root.style.setProperty('--label-shift',(reduced()?0:clamp(v*.012,-3.4,3.4)).toFixed(2)+'px');
+   root.style.setProperty('--label-tilt',(reduced()?0:clamp(v*.009,-3.2,3.2)).toFixed(2)+'deg');
+   root.style.setProperty('--label-stretch',String(1+Math.min(Math.abs(v)*.00006,.045)));
+   root.style.setProperty('--lens-height',String(down?1+Math.min(Math.abs(v)*.000045,.07):1));
+   // The moving label is inside the actual lens, not a stationary button.
+   for(let j=0;j<buttons.length;j++){
+    const b=boxes[j],overlap=Math.max(0,Math.min(b.x+b.w,g.x+g.w)-Math.max(b.x,g.x))/Math.max(1,b.w);
+    buttons[j].style.setProperty('--base-label-opacity',(i<0?1:j===i?0:clamp(1-overlap*.95,.08,1)).toFixed(3));
+   }
   }
   function frame(t){
    raf=0;if(!root.isConnected||document.hidden)return;
@@ -34,12 +57,12 @@ window.MimoMenus=(()=>{
    const r=root.getBoundingClientRect();if(r.width<10||!root.isConnected)return false;
    width=root.clientWidth;buttons=[...root.querySelectorAll(selector)].filter(b=>!b.disabled);
    if(!buttons.length)return false;
-   boxes=buttons.map(b=>{const z=b.getBoundingClientRect();return {x:z.left-r.left-root.clientLeft,w:z.width}});
+   buttons.forEach(wrapLabel);boxes=buttons.map(b=>{const z=b.getBoundingClientRect();return {x:z.left-r.left-root.clientLeft,w:z.width}});
    if(boxes.some(b=>b.w<1))return false;
    selected=chosen();
    if(!down){
     const b=boxes[Math.max(0,selected)];target=b.x+b.w/2;tw=b.w;
-    if(!initialized){center=target;w=tw;initialized=true}
+    if(!initialized){center=target;w=tw;initialized=true;draw()}
     root.classList.toggle('lens-empty',selected<0);
     root.classList.add('glass-ready');schedule();
    }
@@ -54,7 +77,7 @@ window.MimoMenus=(()=>{
   function start(e){
    if(e.isPrimary===false||e.button!==0||!e.target.closest(selector)||!measure()||current)return;
    const i=buttons.indexOf(e.target.closest(selector));if(i<0)return;
-   down={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,drag:false,pressed:i};current={root,move,end};
+   down={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,drag:false,pressed:i};current={root,move,end,cancel:()=>end({pointerId:down?.id},true)};
    const b=boxes[i];target=b.x+b.w/2;tw=Math.min(width-6,b.w*1.12);mark(i);root.classList.add('glass-hold');root.classList.remove('lens-empty');schedule();
   }
   function move(e){
@@ -64,10 +87,10 @@ window.MimoMenus=(()=>{
   }
   function end(e,cancel=false){
    if(!down||e.pointerId!==down.id)return;
-   const dragged=down.drag,i=preview,pressed=down.pressed;down=null;current=null;
+   const dragged=down.drag,i=preview,previous=selected;down=null;current=null;
    root.classList.remove('glass-hold','glass-drag');buttons.forEach(b=>b.classList.remove('glass-preview'));
    if(dragged){blocked=performance.now()+450;try{if(root.hasPointerCapture(e.pointerId))root.releasePointerCapture(e.pointerId)}catch{}
-    if(!cancel&&i>=0){buttons[i].click();if(i!==selected&&state.settings.haptics!==false)nativeSend({type:'haptic'});root.classList.remove('lens-landed');void lens.offsetWidth;root.classList.add('lens-landed')}
+    if(!cancel&&i>=0){buttons[i].click();if(i!==previous&&state.settings.haptics!==false)nativeSend({type:'haptic'});root.classList.remove('lens-landed');void lens.offsetWidth;root.classList.add('lens-landed')}
    }
    // For a normal tap, the browser's own click chooses; the mutation observer
    // follows the actual selected state. Canceled/vertical gestures return.
@@ -89,7 +112,7 @@ window.MimoMenus=(()=>{
  document.addEventListener('pointermove',e=>current?.move(e),{passive:false,capture:true});
  document.addEventListener('pointerup',e=>current?.end(e,false),true);
  document.addEventListener('pointercancel',e=>current?.end(e,true),true);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&current)current.end({pointerId:current.root===null?-1:undefined},true);else refresh()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&current)current.cancel();else refresh()});
  const stable=[['.nav','[data-tab]'],['#mode-buttons','[data-mode]'],['#realm-tabs','[data-realm]']].map(([r,s])=>attach(document.querySelector(r),s)).filter(Boolean);
  function refresh(){stable.forEach(x=>x.measure());dynamic?.measure()}
  window.addEventListener('resize',refresh,{passive:true});
