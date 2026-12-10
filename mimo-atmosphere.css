@@ -11,9 +11,9 @@ html.mimo-atmosphere-ready .app{position:relative;z-index:2;margin-inline:auto!i
 html.mimo-atmosphere-ready .nav{z-index:10}html.mimo-atmosphere-ready .sheet-back{z-index:70}html.mimo-atmosphere-ready .toast{z-index:96}
 html.mimo-atmosphere-ready :is(.card,.stat,.mini-tile,.item-card,.site,.reward,.market-ritual,.home-quest,.wallet-teaser,.notice,.nav){background:rgba(253,255,251,.72)!important;border-color:#ffffff70!important;backdrop-filter:blur(3px) saturate(150%);-webkit-backdrop-filter:blur(3px) saturate(150%);box-shadow:0 9px 29px #123f4520,inset 0 1px 0 #ffffffb8}
 html.mimo-atmosphere-ready[data-appearance=dark] :is(.card,.stat,.mini-tile,.item-card,.site,.reward,.market-ritual,.home-quest,.wallet-teaser,.notice,.nav){background:#202a369e!important;border-color:#ffffff38!important;box-shadow:0 9px 29px #070d2240,inset 0 1px 0 #ffffff30}
-html.mimo-live-gpu.mimo-atmosphere-ready .live-optic-card{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
-html.mimo-live-gpu.mimo-atmosphere-ready .live-optic-card::after{opacity:.12}
-html.mimo-live-gpu.mimo-atmosphere-ready .live-optic-card.glass-pointer::after{opacity:.46!important}
+html.mimo-live-gpu.mimo-optic-painted.mimo-atmosphere-ready .live-optic-card{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
+html.mimo-live-gpu.mimo-optic-painted.mimo-atmosphere-ready .live-optic-card::after{opacity:.12}
+html.mimo-live-gpu.mimo-optic-painted.mimo-atmosphere-ready .live-optic-card.glass-pointer::after{opacity:.46!important}
 html.mimo-atmosphere-ready .hero::before{opacity:.17}html.mimo-atmosphere-ready .hero .pet-stage{background:none;box-shadow:0 6px 14px #142f4320}
 html.mimo-atmosphere-ready .card :is(h1,h2,h3,b,strong),html.mimo-atmosphere-ready .hero-bottom h2,html.mimo-atmosphere-ready .world-hero-bottom h2,html.mimo-atmosphere-ready .stat strong,html.mimo-atmosphere-ready .mini-tile strong,html.mimo-atmosphere-ready .item-info strong,html.mimo-atmosphere-ready .brand{color:var(--ink)}
 html.mimo-atmosphere-ready :is(.small,small,.eyebrow,.hero-bottom p,.world-caption,.world-hero-bottom p,.timer-context small,.item-info span,.world-hero-top strong,.footer-note,.ruler-hint,.setting p,.shop-heading p,.notice,.xp small,.track+small,.home-quest small,.pet-adoption-top small,.collection-strip small,.form-label,.market-meta,.duration-caption,.site-info .small){color:var(--muted)}
@@ -63,3 +63,169 @@ html.mimo-atmosphere-ready .hero .pet-stage{max-height:226px}
 @media(prefers-reduced-motion:reduce){#mimo-particles{display:none!important}}
 html.mimo-atmosphere-ready[data-appearance=dark] :is(.challenge-types button,.choices button,.reward,.market-ritual,.week-chain,.week-day,.session-live,.cost-row,.site-info,.history-row,.item-info,.duration-options button){color:var(--ink)}
 html.mimo-atmosphere-ready .seg button:focus-visible,html.mimo-atmosphere-ready .time-adjust-row button:focus-visible,html.mimo-atmosphere-ready .appearance-options button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+
+/* v9.2 reading surfaces: one semantic palette for every control, not a
+   different hard-coded foreground on each tab. The GPU's rim remains clear. */
+html.mimo-atmosphere-ready[data-appearance=light]{
+ --ink:#172e35;--muted:#3d535c;--paper:#f7fbf7;--control-surface:#e5eee9;--control-raised:#f9fcf9;
+ --control-border:#97afa5;--line:#a8bdb6;--selected:#23594f;--selected-ink:#ffffff;
+ --surface-fill:rgba(247,251,247,.88);--surface-compact:rgba(247,251,247,.94);
+ --surface-border:#ffffffa8;--focus-outline:#276c60;--disabled-ink:#596c70;
+ --positive:#1d6850;--negative:#a42e43;--danger-bg:#f8dfe0;--positive-bg:#d1e9db;
+ --lens-a:#fcfffc;--lens-b:#d2e9df;--lens-edge:#ffffff;--lens-ink:#172e35;
+ --nav-bg:rgba(247,251,247,.95);--gold-bg:#f8eccb;--gold-ink:#6b471c;--soft-separator:#c5d4cc;
+}
+html.mimo-atmosphere-ready[data-appearance=dark]{
+ --ink:#f5f8fc;--muted:#c1d0da;--paper:#121b28;--control-surface:#283947;--control-raised:#354955;
+ --control-border:#667d8a;--line:#536878;--selected:#b5e6d6;--selected-ink:#142e2b;
+ --surface-fill:rgba(18,27,40,.87);--surface-compact:rgba(18,27,40,.94);
+ --surface-border:#9cb0c054;--focus-outline:#b7e8d8;--disabled-ink:#b0c0cb;
+ --positive:#a7dfc5;--negative:#ffc0cc;--danger-bg:#532d3b;--positive-bg:#244c43;
+ --lens-a:#49616a;--lens-b:#2b434c;--lens-edge:#a9ced09e;--lens-ink:#f5f8fc;
+ --nav-bg:rgba(18,27,40,.95);--gold-bg:#4b3a29;--gold-ink:#f8dc9e;--soft-separator:#435563;
+}
+html.mimo-atmosphere-ready[data-contrast=high][data-appearance=light]{--surface-fill:rgba(247,251,247,.97);--surface-compact:rgba(247,251,247,.98);--nav-bg:#f7fbf7}
+html.mimo-atmosphere-ready[data-contrast=high][data-appearance=dark]{--surface-fill:rgba(18,27,40,.97);--surface-compact:rgba(18,27,40,.98);--nav-bg:#121b28}
+html.mimo-atmosphere-ready[data-appearance]{
+ font-synthesis:none;--text-main:var(--ink);--text-secondary:var(--muted);
+ --green:var(--world-brand);--timer-track:var(--soft-separator);--mode-ink:var(--ink);
+}
+html.mimo-atmosphere-ready[data-appearance] body{font-size:14px;line-height:1.42}
+html.mimo-atmosphere-ready[data-appearance] :is(.card,.stat,.mini-tile,.item-card,.site,.reward,.market-ritual,.home-quest,.wallet-teaser,.notice,.achieve-item,.journey-step,.pet-adoption-progress,.pet-bond-panel,.collection-strip){color:var(--ink);background:var(--surface-fill)!important;border-color:var(--surface-border)!important}
+html.mimo-atmosphere-ready.mimo-live-gpu.mimo-optic-painted[data-appearance] .live-optic-card{background:transparent!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.card,.stat,.mini-tile,.item-card,.home-quest,.site,.reward,.notice,.sheet,.market-ritual,.wallet-teaser)::after{opacity:.11;z-index:0}
+html.mimo-atmosphere-ready[data-appearance] :is(.card,.stat,.mini-tile,.item-card,.home-quest,.site,.reward,.notice,.sheet,.market-ritual,.wallet-teaser).glass-pointer::after{opacity:.22!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.card,.item-card,.site,.notice,.home-quest,.wallet-teaser,.stat,.mini-tile,.reward,.market-ritual,.sheet)>*{position:relative;z-index:1}
+html.mimo-atmosphere-ready[data-appearance] :is(.card,.stat,.mini-tile,.site,.item-card){min-width:0}
+html.mimo-atmosphere-ready[data-appearance] .app{overflow-x:clip}
+html.mimo-atmosphere-ready[data-appearance] .top{padding:7px 0;gap:8px}
+html.mimo-atmosphere-ready[data-appearance] .top .brand{color:var(--ink);min-width:0;padding:5px 11px 5px 5px;border-radius:19px;background:var(--surface-compact);font-weight:850;line-height:1}
+html.mimo-atmosphere-ready[data-appearance] .top .brand span{color:var(--world-brand)!important}
+html.mimo-atmosphere-ready[data-appearance] .top #top-streak{background:var(--surface-compact)!important;border-color:var(--surface-border)!important;color:var(--ink)!important;font-size:12px;min-height:39px}
+html.mimo-atmosphere-ready[data-appearance] .section>.heading,html.mimo-atmosphere-ready[data-appearance] .catalog-heading{padding:13px 15px;background:var(--surface-compact);border-radius:19px;min-width:0;border:1px solid var(--surface-border)}
+html.mimo-atmosphere-ready[data-appearance] .section>.heading h1{font-size:clamp(25px,6.7vw,30px);letter-spacing:-.8px;line-height:1.15;margin:4px 0 3px}
+html.mimo-atmosphere-ready[data-appearance] :is(h1,h2,h3,b,strong,.heading,.heading h1,.mission-panel summary h3,.hero-bottom h2,.world-hero-top strong,.item-info strong,.site-info h3,.rank-title,.bar-value){color:var(--ink)}
+html.mimo-atmosphere-ready[data-appearance] h2{font-size:21px;line-height:1.2;letter-spacing:-.43px}
+html.mimo-atmosphere-ready[data-appearance] h3{line-height:1.3;font-size:14px}
+html.mimo-atmosphere-ready[data-appearance] .eyebrow{color:var(--world-brand)!important;font-size:11px;letter-spacing:.09em;font-weight:800}
+html.mimo-atmosphere-ready[data-appearance] :is(p,small,.small,.heading p,.sheet p,.hero-bottom p,.item-info span,.wallet-ledger p,.mission-row p,.ledger-row small,.market-ritual p,.market-meta,.market .small,.empty,.world-caption,.timer-context small,.pet-adoption-top small,.collection-strip small,.setting p,.notice,.detail-meta,.site-info .small,.history-row small,.bar-col,.week-day small,.xp small,.footer-note,.reward small){color:var(--muted);font-size:12px;line-height:1.45}
+html.mimo-atmosphere-ready[data-appearance] :is(.hero-bottom p,.heading p,.sheet p,.setting p,.notice,.empty,.market .small,.site-info .small){font-size:13px}
+html.mimo-atmosphere-ready[data-appearance] .hero-top .eyebrow{font-size:11px;color:var(--world-brand)}
+html.mimo-atmosphere-ready[data-appearance] :is(.world-caption,.footer-note){font-size:11px}
+html.mimo-atmosphere-ready[data-appearance] .hero .pet-stage{max-height:none;aspect-ratio:320/213;overflow:hidden;background:transparent}
+html.mimo-atmosphere-ready[data-appearance] .hero-bottom{gap:10px;margin-top:10px}
+html.mimo-atmosphere-ready[data-appearance] .hero-bottom h2{font-size:20px;line-height:1.2}
+html.mimo-atmosphere-ready[data-appearance] .xp{min-width:78px;flex-shrink:0}
+html.mimo-atmosphere-ready[data-appearance] :is(.secondary,.square,.chip,.site button:not(.remove),.choices button,.challenge-types button,.sheet-head button,.market-stepper button,.filter-chip,.home-quest-icon,.pet-status-icon,.pet-journey,.pet-journey-row,.pet-unlocked,.market-price-panel,.ritual-check,.reward-icon,.site-icon,.achieve-icon,.success,.anatomy-corner,.field,.timer-task,.time-adjust-row,.appearance-options button,.duration-options button,.session-live,.week-day span,.math-question,.typing-text,.flash,.market-end,.ritual-remove){
+ background:var(--control-surface)!important;color:var(--ink)!important;border-color:var(--control-border)!important;box-shadow:none;
+}
+html.mimo-atmosphere-ready[data-appearance] :is(.secondary,.square,.chip,.filter-chip,.market-stepper button,.choices button,.challenge-types button){font-weight:730}
+html.mimo-atmosphere-ready[data-appearance] .chip{font-size:12px;min-height:31px;line-height:1.2}
+html.mimo-atmosphere-ready[data-appearance] :is(.secondary,.square,.market-stepper button,.site button:not(.remove),.filter-chip,.choices button,.challenge-types button){min-height:42px}
+html.mimo-atmosphere-ready[data-appearance] :is(.field,input:not([type=range]),textarea,select){color:var(--ink);caret-color:var(--world-brand);font-size:16px;min-width:0}
+html.mimo-atmosphere-ready[data-appearance] :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+html.mimo-atmosphere-ready[data-appearance] .timer-task{padding:10px 11px;border-radius:15px;margin-top:11px}
+html.mimo-atmosphere-ready[data-appearance] .timer-task input{background:transparent;color:var(--ink);font-size:14px}
+html.mimo-atmosphere-ready[data-appearance] .primary{background:linear-gradient(135deg,var(--action-top,#23594f),var(--action-bottom,#14413a))!important;color:#ffffff!important;border:1px solid var(--surface-border);box-shadow:inset 0 1px 0 #fff4,0 5px 14px #0b172326;font-size:14px;font-weight:800;min-height:48px}
+html.mimo-atmosphere-ready[data-appearance] .primary :is(b,strong,span,small,svg){color:inherit!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.filter-chip.selected,.choices button.selected,.challenge-types button.active,.duration-options button.selected,.appearance-options button.selected){background:var(--selected)!important;color:var(--selected-ink)!important;border-color:var(--selected)!important;outline:0;box-shadow:0 0 0 1px var(--selected)}
+html.mimo-atmosphere-ready[data-appearance] :is(.filter-chip.selected,.choices button.selected,.challenge-types button.active,.duration-options button.selected,.appearance-options button.selected) :is(b,strong,small,span:not(.theme-swatch),svg){color:inherit!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.primary,.secondary,.filter-chip,.choices button,.challenge-types button,.market-stepper button,.time-adjust-row button,.duration-options button):disabled{opacity:1;color:var(--disabled-ink)!important;background:var(--control-surface)!important;box-shadow:none;border-color:var(--line)!important;cursor:not-allowed}
+html.mimo-atmosphere-ready[data-appearance] :is(.track,.ritual-progress){background:var(--soft-separator)!important;box-shadow:none}
+html.mimo-atmosphere-ready[data-appearance] .track i{background:linear-gradient(90deg,var(--world-brand),var(--world-accent))!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.nav,.seg){background:var(--control-surface)!important;border:1px solid var(--control-border)!important}
+html.mimo-atmosphere-ready[data-appearance] .nav{background:var(--nav-bg)!important;backdrop-filter:blur(16px) saturate(135%)!important;-webkit-backdrop-filter:blur(16px) saturate(135%)!important;border:1px solid var(--surface-border)!important;box-shadow:0 8px 30px #101c2b40}
+html.mimo-atmosphere-ready[data-appearance] :is(.nav,.seg) button{color:var(--muted)!important;font-size:12px;font-weight:680;background:transparent}
+html.mimo-atmosphere-ready[data-appearance] .nav button{font-size:11px;min-height:52px;line-height:1.15}
+html.mimo-atmosphere-ready[data-appearance] :is(.nav,.seg) button :is(.nav-icon,svg){color:inherit!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.nav,.seg) button.active,html.mimo-atmosphere-ready[data-appearance] :is(.nav,.seg) button.glass-preview{color:var(--lens-ink)!important;font-weight:800}
+html.mimo-atmosphere-ready[data-appearance] :is(.nav,.seg) .glass-lens,html.mimo-atmosphere-ready[data-appearance] .glass-drag>.glass-lens{background:linear-gradient(155deg,var(--lens-a),var(--lens-b))!important;border:1px solid var(--lens-edge);box-shadow:inset 0 1px 1px #ffffff42,0 3px 9px #071c2630;color:var(--lens-ink)!important}
+html.mimo-atmosphere-ready[data-appearance=dark] .glass-lens::after{background:radial-gradient(ellipse at var(--lens-glint,35%) 0%,#d8f2f43b,transparent 70%);opacity:.6}
+html.mimo-atmosphere-ready[data-appearance] :is(.slide-start,.timer-card .slide-start){background:var(--control-surface)!important;border-color:var(--control-border)!important}
+html.mimo-atmosphere-ready[data-appearance] .slide-caption{color:var(--ink)!important;font-size:13px;font-weight:800}
+html.mimo-atmosphere-ready[data-appearance] .slide-thumb{background:linear-gradient(145deg,var(--lens-a),var(--lens-b))!important;color:var(--lens-ink)!important;border-color:var(--lens-edge)}
+html.mimo-atmosphere-ready[data-appearance] .timer-card .clock{width:clamp(174px,49vw,196px);height:clamp(174px,49vw,196px);margin:10px auto 12px}
+html.mimo-atmosphere-ready[data-appearance] .clock .time-info .time{font-size:clamp(41px,12vw,51px);font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-2px;color:var(--ink)}
+html.mimo-atmosphere-ready[data-appearance] .clock .time-info small{font-size:11px;letter-spacing:.035em;color:var(--muted)!important}
+html.mimo-atmosphere-ready[data-appearance] .clock .timer-edit-hint{font-size:11px;color:var(--world-brand);font-weight:740}
+html.mimo-atmosphere-ready[data-appearance] .clock-dial circle:first-child{stroke:var(--timer-track)}
+html.mimo-atmosphere-ready[data-appearance] .timer-card[data-mode=focus] #ring{stroke:var(--world-brand)}
+html.mimo-atmosphere-ready[data-appearance=light] .timer-card[data-mode=short] #ring{stroke:#7764a5}
+html.mimo-atmosphere-ready[data-appearance=light] .timer-card[data-mode=long] #ring{stroke:#39738c}
+html.mimo-atmosphere-ready[data-appearance=dark] .timer-card[data-mode=short] #ring{stroke:#c9baf4}
+html.mimo-atmosphere-ready[data-appearance=dark] .timer-card[data-mode=long] #ring{stroke:#9ad9ee}
+html.mimo-atmosphere-ready[data-appearance] .timer-context b{font-size:13px;line-height:1.3}
+html.mimo-atmosphere-ready[data-appearance] .timer-context small{font-size:11px}
+html.mimo-atmosphere-ready[data-appearance] .time-adjust-row #duration-picker{background:var(--control-raised)!important;color:var(--ink)!important;border-color:var(--control-border)!important}
+html.mimo-atmosphere-ready[data-appearance] .duration-editor .draft-display strong{font-size:62px;color:var(--ink)}
+html.mimo-atmosphere-ready[data-appearance] .duration-options button{font-size:13px;min-height:44px}
+html.mimo-atmosphere-ready[data-appearance] .exact-duration .field{font-size:19px}
+html.mimo-atmosphere-ready[data-appearance] .duration-range{background:linear-gradient(90deg,var(--world-brand) 0 var(--fill,20%),var(--control-border) var(--fill,20%) 100%);height:12px}
+html.mimo-atmosphere-ready[data-appearance] .duration-range::-webkit-slider-thumb{background:linear-gradient(145deg,var(--lens-a),var(--lens-b));border:1px solid var(--lens-edge)}
+html.mimo-atmosphere-ready[data-appearance] .duration-range::-moz-range-thumb{background:linear-gradient(145deg,var(--lens-a),var(--lens-b));border:1px solid var(--lens-edge)}
+html.mimo-atmosphere-ready[data-appearance] .switch{background:var(--control-border)!important;border-color:var(--control-border)!important}
+html.mimo-atmosphere-ready[data-appearance] .switch[aria-checked=true]{background:var(--world-brand)!important;border-color:var(--world-brand)!important}
+html.mimo-atmosphere-ready[data-appearance] .switch i{background:#ffffff;border-color:#ffffff}
+html.mimo-atmosphere-ready[data-appearance=dark] .switch[aria-checked=true] i{background:#182d37;border-color:#182d37}
+html.mimo-atmosphere-ready[data-appearance] :is(.top-wallet,.wallet-amount,.market-price-panel){background:var(--gold-bg)!important;color:var(--gold-ink)!important;border-color:var(--control-border)!important}
+html.mimo-atmosphere-ready[data-appearance] :is(.top-wallet,.wallet-amount,.market-price-panel) :is(b,strong,.market-value,.market-value span,small){color:var(--gold-ink)!important}
+html.mimo-atmosphere-ready[data-appearance] .top-wallet{font-size:13px}
+html.mimo-atmosphere-ready[data-appearance] .wallet-teaser{color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance] .wallet-teaser button{background:var(--control-raised)!important;color:var(--ink)!important;border:1px solid var(--control-border)}
+html.mimo-atmosphere-ready[data-appearance] .market-stepper button{background:var(--control-raised)!important;color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance] .market-value{font-size:23px}
+html.mimo-atmosphere-ready[data-appearance] .mission-row,html.mimo-atmosphere-ready[data-appearance] .ledger-row,html.mimo-atmosphere-ready[data-appearance] .ritual-row,html.mimo-atmosphere-ready[data-appearance] .history-row,html.mimo-atmosphere-ready[data-appearance] .setting{border-color:var(--soft-separator)}
+html.mimo-atmosphere-ready[data-appearance] :is(.site .remove,.ritual-remove,.danger){color:var(--negative)!important;background:var(--danger-bg)!important;border-color:var(--control-border)!important}
+html.mimo-atmosphere-ready[data-appearance] .ritual-row.done .ritual-check,html.mimo-atmosphere-ready[data-appearance] .week-day.done span{background:var(--positive-bg)!important;color:var(--positive)!important;border-color:var(--positive)!important}
+html.mimo-atmosphere-ready[data-appearance] .ritual-row.done .ritual-focus{opacity:1;color:var(--muted)}
+html.mimo-atmosphere-ready[data-appearance] .typing-text{font-size:19px;line-height:1.55;color:var(--muted)!important}
+html.mimo-atmosphere-ready[data-appearance] .typing-text .ok{color:var(--positive)!important}
+html.mimo-atmosphere-ready[data-appearance] .typing-text .wrong{color:var(--negative)!important;background:var(--danger-bg)!important}
+html.mimo-atmosphere-ready[data-appearance] .math-question{font-size:34px;color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance] .flash{font-size:19px;color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance] .sheet{background:var(--paper)!important;border-color:var(--control-border)!important;color:var(--ink);max-height:calc(92dvh - var(--safe));overflow:auto}
+html.mimo-atmosphere-ready[data-appearance] .sheet .heading,html.mimo-atmosphere-ready[data-appearance] .sheet p{color:var(--muted)}
+html.mimo-atmosphere-ready[data-appearance] .detail-art{background:var(--control-surface)!important}
+html.mimo-atmosphere-ready[data-appearance] .item-info{padding:9px 6px 6px}
+html.mimo-atmosphere-ready[data-appearance] #shop .item-info strong{font-size:13px;font-weight:760;color:var(--ink);min-height:33px;line-height:1.3}
+html.mimo-atmosphere-ready[data-appearance] #shop .item-info span{font-size:12px;font-weight:700;color:var(--muted)}
+html.mimo-atmosphere-ready[data-appearance] #shop .item-card.is-equipped .item-info span{color:var(--positive)}
+html.mimo-atmosphere-ready[data-appearance] #shop .item-rarity{font-size:10px;color:var(--ink)!important;background:var(--control-raised)!important}
+html.mimo-atmosphere-ready[data-appearance] #shop .adoption-tile .item-info span{font-size:11px;color:var(--muted)}
+html.mimo-atmosphere-ready[data-appearance] .equipped-dot{color:var(--selected-ink);background:var(--selected)}
+html.mimo-atmosphere-ready[data-appearance] .reward{font-size:12px;line-height:1.3;opacity:1!important}
+html.mimo-atmosphere-ready[data-appearance] .reward.locked .reward-icon{opacity:.55}
+html.mimo-atmosphere-ready[data-appearance] .reward.locked small{color:var(--muted)}
+html.mimo-atmosphere-ready[data-appearance] .appearance-options{gap:6px}
+html.mimo-atmosphere-ready[data-appearance] .appearance-options button{min-height:91px}
+html.mimo-atmosphere-ready[data-appearance] .appearance-options b{font-size:12px}
+html.mimo-atmosphere-ready[data-appearance] .appearance-options small{font-size:10px;line-height:1.25}
+html.mimo-atmosphere-ready[data-appearance] .text-action{color:var(--world-brand);font-size:12px;min-height:35px;display:inline-flex;align-items:center}
+html.mimo-atmosphere-ready[data-appearance] .toast{background:#18313b;color:#f8fbff;font-size:14px;border:1px solid #87a6ad;line-height:1.4}
+html.mimo-atmosphere-ready[data-appearance] .footer-note{background:var(--surface-compact);padding:7px 10px;border-radius:12px}
+html.mimo-atmosphere-ready[data-appearance] :is(button,input,textarea,select,[tabindex="0"]):focus-visible{outline:2px solid var(--focus-outline)!important;outline-offset:2px}
+html.mimo-atmosphere-ready[data-appearance] .world-motion{animation-play-state:paused;transform-box:fill-box;transform-origin:center;opacity:.77}
+html.mimo-atmosphere-ready[data-appearance] .motion-visible .world-motion{animation-play-state:running}
+.world-motion.motion-swim{animation:stage-swim 9s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
+.world-motion.motion-flutter{animation:stage-flutter 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.62s)}
+.world-motion.motion-page{animation:stage-page 8s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
+.world-motion.motion-gull{animation:stage-gull 7s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
+.world-motion.motion-banner{animation:stage-banner 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.2s)}
+.world-motion.motion-orbit{animation:stage-orbit 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}
+.world-motion.motion-flake{animation:stage-flake 8s linear infinite;animation-delay:calc(var(--i)*-.9s)}
+.world-motion.motion-blossom{animation:stage-blossom 7s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
+.world-motion.motion-jelly{animation:stage-jelly 6s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
+@keyframes stage-swim{0%,100%{transform:translate(-14px,0) scaleX(1)}48%{transform:translate(12px,-3px) scaleX(1)}50%{transform:translate(12px,-3px) scaleX(-1)}98%{transform:translate(-14px,0) scaleX(-1)}}
+@keyframes stage-flutter{0%,100%{transform:translate(-7px,3px) rotate(-12deg) scaleX(.65)}25%{transform:translate(0,-6px) rotate(15deg) scaleX(1)}50%{transform:translate(10px,0) rotate(-5deg) scaleX(.7)}75%{transform:translate(1,4px) rotate(-15deg) scaleX(1)}}
+@keyframes stage-page{0%,100%{transform:translate(-4px,1px) rotate(-18deg) scaleX(.75);opacity:.4}50%{transform:translate(6px,-7px) rotate(18deg) scaleX(1);opacity:.9}}
+@keyframes stage-gull{0%,100%{transform:translate(-11px,2px) scaleY(.72)}50%{transform:translate(13px,-3px) scaleY(1.14)}}
+@keyframes stage-banner{0%,100%{transform:skewY(-8deg) scaleX(.85)}50%{transform:skewY(8deg) scaleX(1)}}
+@keyframes stage-orbit{0%,100%{transform:translate(-3px,0) scale(.65);opacity:.3}50%{transform:translate(4px,-4px) scale(1.08);opacity:.88}}
+@keyframes stage-flake{0%{transform:translate(-7px,-12px) rotate(0);opacity:0}15%,80%{opacity:.8}100%{transform:translate(8px,15px) rotate(65deg);opacity:0}}
+@keyframes stage-blossom{0%{transform:translate(-8px,-9px) rotate(-35deg) scaleX(.65);opacity:0}18%,80%{opacity:.87}100%{transform:translate(9px,17px) rotate(80deg) scaleX(1);opacity:0}}
+@keyframes stage-jelly{0%,100%{transform:translate(-4px,5px) scale(1.05,.9)}50%{transform:translate(6px,-8px) scale(.94,1.08)}}
+@media(prefers-reduced-motion:reduce){html.mimo-atmosphere-ready[data-appearance] .world-motion{animation:none!important}}
+html[data-motion=off] .world-motion{animation:none!important}
+@media(prefers-reduced-transparency:reduce){html.mimo-atmosphere-ready.mimo-live-gpu.mimo-optic-painted[data-appearance] .live-optic-card{background:var(--paper)!important}html.mimo-atmosphere-ready[data-appearance] .nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(max-width:375px){html.mimo-atmosphere-ready[data-appearance] .nav button{font-size:10px}html.mimo-atmosphere-ready[data-appearance] .top .brand{padding-right:8px;font-size:23px}html.mimo-atmosphere-ready[data-appearance] .top #top-streak{font-size:11px}html.mimo-atmosphere-ready[data-appearance] .hero-bottom h2{font-size:18px}html.mimo-atmosphere-ready[data-appearance] .appearance-options b{font-size:11px}html.mimo-atmosphere-ready[data-appearance] .item-info strong{font-size:12px}}
+@media(min-width:850px){html.mimo-atmosphere-ready[data-appearance]:not(.native-shell) #focus .hero{grid-column:1;grid-row:1}html.mimo-atmosphere-ready[data-appearance]:not(.native-shell) #focus .timer-card{grid-column:2;grid-row:1}html.mimo-atmosphere-ready[data-appearance]:not(.native-shell) #focus .stats{grid-column:2;grid-row:2}html.mimo-atmosphere-ready[data-appearance]:not(.native-shell) #focus #ritual-panel{grid-column:1;grid-row:2 / span 3}}
