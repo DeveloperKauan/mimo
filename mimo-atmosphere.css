@@ -1,0 +1,58 @@
+
+/* Live optical glass for Mimo. Native controls retain semantic HTML and focus. */
+:root{--control-surface:#e2f0e7a6;--control-raised:#ffffffb8;--theme-on-accent:#fff;--world-brand:#216459}
+html.mimo-atmosphere-ready{color-scheme:light;--green:var(--world-brand);--bg:var(--world-page);--paper:#f8fbf8;--ink:#193338;--muted:#496663;--line:#7c9d952e}
+html.mimo-atmosphere-ready[data-appearance=dark]{color-scheme:dark;--bg:var(--world-page);--paper:#1c2c36;--ink:#f0f4f4;--muted:#b6c9cd;--line:#e4f4f42c;--mint:#39544e;--lilac:#514962;--green:var(--world-brand);--red:#f1a59b;--control-surface:#ffffff10;--control-raised:#ffffff1b;--theme-on-accent:#15262f;--card-tint:#202c36b0;--glass-shadow:0 8px 25px #050b173d,inset 0 1px 0 #ffffff28}
+html.mimo-atmosphere-ready body{background:var(--world-page)!important;isolation:isolate;color:var(--ink)}
+html.mimo-atmosphere-ready body::before{display:none}
+#mimo-atmosphere,#mimo-live-glass,#mimo-sweep-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#mimo-atmosphere{z-index:0}#mimo-live-glass{z-index:1}#mimo-sweep-canvas{z-index:89;opacity:0;transition:opacity .1s linear}
+html.mimo-atmosphere-ready .app{position:relative;z-index:2;margin-inline:auto!important;max-width:510px;background:transparent!important}
+html.mimo-atmosphere-ready .nav{z-index:10}html.mimo-atmosphere-ready .sheet-back{z-index:70}html.mimo-atmosphere-ready .toast{z-index:96}
+html.mimo-atmosphere-ready :is(.card,.stat,.mini-tile,.item-card,.site,.reward,.market-ritual,.home-quest,.wallet-teaser,.notice,.nav){background:rgba(253,255,251,.72)!important;border-color:#ffffff70!important;backdrop-filter:blur(3px) saturate(150%);-webkit-backdrop-filter:blur(3px) saturate(150%);box-shadow:0 9px 29px #123f4520,inset 0 1px 0 #ffffffb8}
+html.mimo-atmosphere-ready[data-appearance=dark] :is(.card,.stat,.mini-tile,.item-card,.site,.reward,.market-ritual,.home-quest,.wallet-teaser,.notice,.nav){background:#202a369e!important;border-color:#ffffff38!important;box-shadow:0 9px 29px #070d2240,inset 0 1px 0 #ffffff30}
+html.mimo-live-gpu.mimo-atmosphere-ready .live-optic-card{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
+html.mimo-live-gpu.mimo-atmosphere-ready .live-optic-card::after{opacity:.12}
+html.mimo-live-gpu.mimo-atmosphere-ready .live-optic-card.glass-pointer::after{opacity:.46!important}
+html.mimo-atmosphere-ready .hero::before{opacity:.17}html.mimo-atmosphere-ready .hero .pet-stage{background:none;box-shadow:0 6px 14px #142f4320}
+html.mimo-atmosphere-ready .card :is(h1,h2,h3,b,strong),html.mimo-atmosphere-ready .hero-bottom h2,html.mimo-atmosphere-ready .world-hero-bottom h2,html.mimo-atmosphere-ready .stat strong,html.mimo-atmosphere-ready .mini-tile strong,html.mimo-atmosphere-ready .item-info strong,html.mimo-atmosphere-ready .brand{color:var(--ink)}
+html.mimo-atmosphere-ready :is(.small,small,.eyebrow,.hero-bottom p,.world-caption,.world-hero-bottom p,.timer-context small,.item-info span,.world-hero-top strong,.footer-note,.ruler-hint,.setting p,.shop-heading p,.notice,.xp small,.track+small,.home-quest small,.pet-adoption-top small,.collection-strip small,.form-label,.market-meta,.duration-caption,.site-info .small){color:var(--muted)}
+html.mimo-atmosphere-ready :is(.text-action,.timer-edit-hint,.timer-context b,.pet-adoption-top>strong,.clock .time-info,.stat .small){color:var(--ink)}
+html.mimo-atmosphere-ready .primary{color:#fff}
+html.mimo-atmosphere-ready .sheet{background:var(--paper)!important;border-color:var(--line);color:var(--ink)}
+html.mimo-atmosphere-ready :is(.secondary,.chip,.square,.site button:not(.remove),.choices button,.challenge-types button,.sheet-head button,.market-stepper button,.filter-chip,.ruler-step,.home-quest-icon,.collection-strip,.pet-adoption-progress,.pet-bond-panel,.pet-journey,.pet-journey-row,.pet-unlocked,.market-price-panel,.ritual-check,.reward-icon,.stat .site-icon,.site-icon,.achieve-icon,.success,.anatomy-corner,.notice,.setting .field,.field,.timer-task,.time-adjust-row,.appearance-options button){background:var(--control-surface)!important;border-color:var(--line)!important;color:var(--ink);box-shadow:inset 0 1px 0 #ffffff18}
+html.mimo-atmosphere-ready :is(.field,input,textarea,select){color:var(--ink)}
+html.mimo-atmosphere-ready :is(input,textarea)::placeholder{color:var(--muted);opacity:.75}
+html.mimo-atmosphere-ready .top-wallet{background:linear-gradient(150deg,#fff1c3,#e8c78b)!important;color:#6c4d22!important}
+html.mimo-atmosphere-ready .top-wallet strong{color:inherit!important}
+html.mimo-atmosphere-ready :is(.seg,.slide-start,.switch){background:var(--control-surface)!important;border-color:var(--line)!important}
+html.mimo-atmosphere-ready :is(.seg button,.nav button,.slide-caption,.nav button .nav-icon,.switch,.ritual-focus){color:var(--muted)!important}
+html.mimo-atmosphere-ready :is(.seg button.active,.nav button.active,.slide-caption,.filter-chip.selected,.challenge-types button.active){color:var(--ink)!important}
+html.mimo-atmosphere-ready :is(.nav,.seg)::before{background:var(--control-raised)!important;border-color:#ffffff70!important;box-shadow:inset 0 1px 0 #fff5,0 3px 9px #0002}
+html.mimo-atmosphere-ready :is(.slide-thumb,.glass-lens){background:linear-gradient(145deg,#f0fff9c9,#a4c5c28c)!important;color:#214c51!important}
+html.mimo-atmosphere-ready .track{background:var(--line)!important}
+html.mimo-atmosphere-ready .track i{background:linear-gradient(90deg,var(--green),var(--world-accent))!important}
+html.mimo-atmosphere-ready .switch[aria-checked=true]{background:var(--green)!important}
+html.mimo-atmosphere-ready .timer-card{--mode-ink:var(--ink);--mode-tint:var(--control-surface)}
+html.mimo-atmosphere-ready #timer-prop{background:var(--control-surface)}
+html.mimo-atmosphere-ready .clock .time-info{background:none!important;box-shadow:none!important;border:none!important}
+html.mimo-atmosphere-ready .timer-card .clock::before{opacity:.23}
+html.mimo-atmosphere-ready .item-card .item-rarity{background:var(--control-raised)!important;color:var(--ink)!important}
+html.mimo-atmosphere-ready #shop .item-art{background:radial-gradient(ellipse at 40% 25%,#f7fff280,#c7dfd2a0)!important}
+html.mimo-atmosphere-ready[data-appearance=dark] #shop .item-art{background:radial-gradient(ellipse at 40% 25%,#92aab632,#152a3d95)!important}
+html.mimo-atmosphere-ready[data-appearance=dark] :is(.detail-art,.reward .reward-icon,.adoption-tile .item-art,.math-question){background:var(--control-surface)!important;color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance=dark] :is(.hero-bottom p,.item-info .price-muted,.site-info h3,.site-info span,.market-value,.journey-text b,.achieve-item b,.reward small,.site button,.home-quest b,.pet-adoption-progress b,.stat strong,.bar-value,.clock .time-info small){color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance=dark] :is(.sheet-back,.modal-back){background:#04091685}
+html.mimo-atmosphere-ready[data-appearance=dark] :is(.time-adjust-row #duration-picker,.duration-options button.selected,.appearance-options button.selected){background:var(--control-raised)!important;border-color:var(--green)!important;color:var(--ink)!important}
+html.mimo-atmosphere-ready[data-appearance=dark] .duration-range::-webkit-slider-thumb{background:linear-gradient(145deg,#eef9ff,#729da7)}
+html.mimo-atmosphere-ready[data-appearance=dark] .danger{color:#ffb6a8;background:#6f353f63;border-color:#9a5261}
+html.mimo-atmosphere-ready .appearance-options button.selected{outline:1px solid var(--green);outline-offset:-1px}
+.mimo-wave-band{position:fixed;inset:0;pointer-events:none;z-index:88;opacity:0;backdrop-filter:blur(9px) saturate(165%);-webkit-backdrop-filter:blur(9px) saturate(165%);--wave-x:50%;--wave-y:50%;--wave-r:0px;--wave-width:70px;mask-image:radial-gradient(circle at var(--wave-x) var(--wave-y),transparent max(0px,calc(var(--wave-r) - var(--wave-width))),black var(--wave-r),transparent calc(var(--wave-r) + var(--wave-width)));-webkit-mask-image:radial-gradient(circle at var(--wave-x) var(--wave-y),transparent max(0px,calc(var(--wave-r) - var(--wave-width))),black var(--wave-r),transparent calc(var(--wave-r) + var(--wave-width)))}
+.mimo-shock-rim{position:fixed;inset:0;pointer-events:none;z-index:90;border-radius:26px;box-shadow:inset 0 0 30px 8px var(--shock-color,#83d6bf);opacity:0}.mimo-shock-rim.active{animation:shock-edge .85s cubic-bezier(.22,.75,.22,1) both}
+@keyframes shock-edge{0%,100%{opacity:0}16%{opacity:.7}46%{opacity:.18}}
+.mimo-sweep-fallback{position:fixed;inset:0;pointer-events:none;z-index:89;opacity:0;background:radial-gradient(circle at var(--wave-x,50%) var(--wave-y,50%),transparent max(0px,calc(var(--wave-r,0px) - 90px)),var(--wave-a,#79b7ba) calc(var(--wave-r,0px) - 50px),var(--wave-b,#9bcfd4) calc(var(--wave-r,0px) - 12px),var(--wave-c,#e9d7ff) var(--wave-r,0px),transparent calc(var(--wave-r,0px) + 55px));mix-blend-mode:screen}
+html.mimo-atmosphere-ready .section.active>:is(.card,.mini-grid,.stats,.shop-grid,.market-ritual,.site-list,.home-quest,.wallet-teaser){animation:none}
+html.mimo-atmosphere-ready .section.active{animation:none}
+@media(min-width:850px){html.mimo-atmosphere-ready:not(.native-shell) .app{max-width:940px;padding-inline:22px}html.mimo-atmosphere-ready:not(.native-shell) .top{max-width:none}html.mimo-atmosphere-ready:not(.native-shell) #focus.section.active{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:16px}html.mimo-atmosphere-ready:not(.native-shell) #focus .hero{grid-column:1;grid-row:1}html.mimo-atmosphere-ready:not(.native-shell) #focus .timer-card{grid-column:2;grid-row:1}html.mimo-atmosphere-ready:not(.native-shell) #focus #ritual-panel{grid-column:1;grid-row:2 / span 2}html.mimo-atmosphere-ready:not(.native-shell) #focus .stats{grid-column:2}html.mimo-atmosphere-ready:not(.native-shell) #focus .home-quest,html.mimo-atmosphere-ready:not(.native-shell) #focus .wallet-teaser{grid-column:2}html.mimo-atmosphere-ready:not(.native-shell) .section:not(#focus){max-width:690px;width:100%;margin-inline:auto}html.mimo-atmosphere-ready:not(.native-shell) #shop .shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}html.mimo-atmosphere-ready:not(.native-shell) .nav{width:min(calc(100% - 30px),540px)}}
+@media(prefers-reduced-motion:reduce){.mimo-wave-band,.mimo-shock-rim,#mimo-sweep-canvas{display:none!important}}
+@media(prefers-reduced-transparency:reduce){html.mimo-atmosphere-ready .live-optic-card{background:var(--paper)!important}#mimo-live-glass{display:none}}
