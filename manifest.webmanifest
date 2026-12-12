@@ -3,7 +3,7 @@
   "name": "Mimo World — foco e companhia",
   "short_name": "Mimo",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "./foco.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#edf3f1",

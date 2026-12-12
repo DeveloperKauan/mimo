@@ -1,0 +1,65 @@
+@font-face{font-family:MimoRound;src:url(models/nunito.woff2);font-weight:200 1000;font-display:swap}
+@font-face{font-family:MimoText;src:url(models/plus-jakarta-sans.woff2);font-weight:200 800;font-display:swap}
+body,body .app,body .sheet{font-family:MimoText,system-ui,sans-serif}
+body :is(.app,.sheet) :is(h1,h2,h3),body #time,body #my-face b{font-family:MimoRound,system-ui,sans-serif!important;font-weight:950!important;letter-spacing:-.04em}
+body .app .section>div.heading:first-child{border-radius:25px;padding:20px;background:var(--card-solid)!important}
+body .app :is(.card,.stat,.mini-tile,.site,.item-card,.journey-card){background-color:var(--card-solid)!important;box-shadow:0 4px 16px #0c45490d!important}
+body .app .section>div.heading h1{font-size:29px;line-height:1.1}
+body .app .eyebrow{letter-spacing:.11em;font-size:11px}
+html body nav.nav.mimo-lens-group,html body .nav{--nav-glass:#f9fcf9;--nav-bg:#f9fcf9;--nav-lens:#c9efe5;background:#f9fcf9!important;box-shadow:0 8px 28px #10363624,0 1px 5px #0d362f16!important;backdrop-filter:none!important}
+html[data-appearance=dark] body nav.nav.mimo-lens-group,html[data-appearance=dark] body .nav{--nav-glass:#172931;--nav-bg:#172931;--nav-lens:#365258;background:#172931!important}
+body #my-face{display:flex;align-items:center;gap:5px;min-width:0;line-height:1;background:var(--card-solid);border-radius:28px;padding:4px 13px 4px 4px;margin-right:auto;color:var(--ink)}
+body #my-face b{font-size:26px;letter-spacing:-.075em}
+body .portrait{display:grid;place-items:center;background:var(--tone);width:50px;height:50px;border-radius:18px}
+body #my-face .portrait{width:39px;height:39px;border-radius:50%}
+body .portrait img,body #faces img{display:block;width:100%;height:auto}
+body #club,.personal-title{grid-column:1/-1}
+body #club{background:var(--card-solid);border:1px solid var(--line);border-radius:26px;padding:18px;display:grid;gap:14px;min-width:0}
+body .club-head,body #send-card,body #manage,body .club-actions,body .periods{display:flex;gap:8px;align-items:center;justify-content:space-between}
+body #send-card,body #manage,body #receive,body #accept{margin-top:14px}
+body .club-head h2{overflow-wrap:anywhere}
+body .club-btn{min-height:44px;background:var(--control-surface);color:var(--ink);padding:9px 14px;border-radius:16px;font-size:13px;flex-shrink:0;font-weight:800}
+body :is(.club-actions,.periods,#send-card,#manage) .club-btn{flex:1;min-width:0;padding-inline:5px}
+body .club-btn.strong{background:#096354;color:#fff}
+body .periods{background:var(--control-surface);border-radius:19px;padding:4px;gap:3px}
+body .periods .club-btn:not(.strong){background:none}
+body .player{width:100%;text-align:left;display:grid;grid-template-columns:23px 50px minmax(0,1fr) auto;gap:9px;align-items:center;padding:12px 9px;color:var(--ink);font-size:14px;border-radius:18px}
+body .player.myself{background:var(--control-surface)}
+body .player span{overflow-wrap:anywhere}
+body .player small,body .club-note{display:block;color:var(--muted);font-size:12px;line-height:1.45;font-weight:550;margin:3px 0}
+body .player>b:last-child{font-variant-numeric:tabular-nums}
+body .identity{background:var(--tone);color:#143337;padding:10px;display:flex;align-items:center;border-radius:22px;gap:10px}
+body .identity img{width:27%;max-width:98px}
+body .identity div{overflow-wrap:anywhere;min-width:0}
+body .identity b{font:950 22px/1.1 MimoRound,sans-serif;display:block}
+body .identity span{font-size:14px}
+body .editor{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+body .editor label,body .editor>b{font-size:13px;font-weight:750}
+body .editor input{display:block;width:100%;margin-top:5px}
+body #faces,body #tints{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+body :is(#faces,#tints) button{padding:0;border-radius:15px;min-height:42px;min-width:0}
+body :is(#faces,#tints) [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+body .club-btn:hover,body .player:hover{filter:brightness(.94)}
+body .personal-title{margin:10px 4px 0}
+body .sheet:has(.editor){max-height:90dvh;overflow:auto}
+body #settings .heading:first-child{flex-wrap:wrap;gap:10px}
+@media(max-width:370px){
+ body #club{padding:12px}
+ body .player{grid-template-columns:18px 38px minmax(0,1fr) auto;font-size:12px;gap:6px}
+ body .player .portrait{width:38px;height:38px}
+ body #my-face b{font-size:22px}
+ body .club-btn{font-size:12px;padding-inline:10px}
+ body .app .section>div.heading h1{font-size:24px}
+}
+@media(max-height:600px){
+ body #focus .timer-card .clock{width:144px!important}
+ body #focus .timer-card .time{font-size:34px!important}
+ body #focus .timer-edit-hint{display:none!important}
+}
+body .app .section .club-art{display:block;width:clamp(68px,21vw,105px);flex:none;height:auto;align-self:center}
+body .app #unlock .heading:first-child{position:relative}
+body .app #unlock #add-site{position:absolute;bottom:8px;right:12px;width:40px;min-height:40px;height:40px}
+body .app #unlock .club-art{align-self:flex-start;transform:translateY(-10px)}
+body .app .section .heading:first-child:has(.club-art){display:flex;align-items:center;gap:4px}
+body .app .section .heading:first-child:has(.club-art) p{font-size:13px}
+#room-actions{display:grid;gap:10px;margin-top:15px}

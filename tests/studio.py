@@ -6,7 +6,7 @@ with sync_playwright() as pw:
  p=browser.new_page(has_touch=True)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri())
+ p.goto((Path(__file__).resolve().parents[1]/'foco.html').as_uri())
  p.set_default_timeout(2500)
  for w,h in [(320,568),(375,667),(390,844),(768,1024),(1366,850)]:
   p.set_viewport_size(dict(width=w,height=h))
@@ -14,6 +14,7 @@ with sync_playwright() as pw:
    p.evaluate('t=>tab(t)',t)
    p.wait_for_timeout(100)
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,t)
+  assert p.evaluate("$('slide-start').getBoundingClientRect().bottom<=document.querySelector('.nav').getBoundingClientRect().top")
   print(w,p.evaluate("()=>[$('slide-start').getBoundingClientRect().bottom,document.querySelector('.nav').getBoundingClientRect().top]"))
  p.set_viewport_size(dict(width=390,height=844))
  p.get_by_text('Concentrar',exact=True).click()

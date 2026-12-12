@@ -2,6 +2,7 @@
 'use strict';
 // Set only after deploying the billing service.
 const api='';
+if(api)window.mimoRoom=payload=>call('/room',payload);
 const one=s=>document.querySelector(s);
 function button(label,action){
  const b=document.createElement('button');

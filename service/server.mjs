@@ -10,6 +10,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,customer TEXT);
 CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,hash TEXT,until INTEGER,tries INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,email TEXT,until INTEGER);
 CREATE TABLE IF NOT EXISTS totals(email TEXT,day TEXT,minutes INTEGER,PRIMARY KEY(email,day));
+CREATE TABLE IF NOT EXISTS club(member TEXT PRIMARY KEY,room TEXT,profile TEXT,updated INTEGER);
 CREATE TABLE IF NOT EXISTS limits(k TEXT PRIMARY KEY,hits INTEGER,until INTEGER)`);
 const query=s=>db.prepare(s);
 const hash=s=>createHmac('sha256',SECRET).update(s).digest('hex');
@@ -51,6 +52,35 @@ async function route(path,data,token,ip){
  const user=query('SELECT u.* FROM users u JOIN sessions s USING(email) WHERE s.hash=?').get(hash(token));
  check(user,401);
  const {email}=user;
+ if(path==='/room'){
+  const {op,code,profile}=data;
+  const member=hash('room:'+email);
+  query('DELETE FROM club WHERE updated<?').run(now-30*86400000);
+  const current=query('SELECT room FROM club WHERE member=?').get(member)?.room;
+  if(op==='leave'){query('DELETE FROM club WHERE member=?').run(member);return {}}
+  if(op==='info')return {code:current||null};
+  check(['create','join','sync'].includes(op));
+  let room=current;
+  if(op==='sync')check(current&&code===current,409);
+  else{
+   check(!current,409);
+   if(op==='create')room=randomBytes(12).toString('hex');
+   else{
+    check(typeof code==='string'&&/^[a-f0-9]{24}$/.test(code));
+    const size=query('SELECT count(*) AS n FROM club WHERE room=?').get(code).n;
+    check(size>0&&size<50,409);room=code
+   }
+  }
+  check(profile&&typeof profile==='object');
+  const {name,goal,pet,color,totals,keys}=profile;
+  check(typeof name==='string'&&name.trim()&&name.length<=22&&typeof goal==='string'&&goal.length<=56);
+  check([pet,color].every(x=>Number.isInteger(x)&&x>=0&&x<6));
+  check(Array.isArray(totals)&&totals.length===3&&totals.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=[1440,10080,44640][i]));
+  check(Array.isArray(keys)&&keys.length===3&&keys.every((v,i)=>typeof v==='string'&&(i===2?/^\d{4}-\d\d$/:/^\d{4}-\d\d-\d\d$/).test(v)));
+  const value=JSON.stringify({name,goal,pet,color,keys,totals,at:now,id:hash(room+member).slice(0,20)});
+  query('INSERT OR REPLACE INTO club VALUES(?,?,?,?)').run(member,room,value,now);
+  return {code:room,peers:query('SELECT profile FROM club WHERE room=? AND member!=?').all(room,member).map(r=>JSON.parse(r.profile))}
+ }
  if(path==='/logout'){query('DELETE FROM sessions WHERE hash=?').run(hash(token));return {}}
  if(path==='/portal'){
   check(user.customer);
