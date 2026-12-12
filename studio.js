@@ -69,7 +69,7 @@ one('#unlock h1').textContent='Tempo livre';
 one('#unlock .heading p').textContent='Ganhe minutos com desafios ou use suas moedas.';
 one('#unlock .market .heading p').remove();
 one('#unlock .market .eyebrow').textContent='Moedas de foco';
-one('#shop .shop-heading p').textContent='Adote um pet com 30 minutos de foco. Use moedas para personalizar seu mundo.';
+one('#shop .shop-heading p').textContent='Escolha seu primeiro pet grátis e experimente as roupas.';
 one('#settings .heading p').textContent='Aparência, sessões e preferências.';
 const report=document.createElement('div');
 report.className='card studio-report';

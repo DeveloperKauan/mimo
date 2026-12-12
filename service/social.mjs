@@ -29,7 +29,7 @@ export function social(db,hash,check,clock=Date.now){
    check(profile&&typeof profile==='object');
    const {name,goal,color,pet}=profile;
    check(typeof name==='string'&&name.trim()&&name.length<=22&&typeof goal==='string'&&goal.length<=56);
-   check([color,pet].every(v=>Number.isInteger(v)&&v>=0&&v<6));
+   check(Number.isInteger(pet)&&pet>=0&&pet<32&&Number.isInteger(color)&&color>=0&&color<6);
    sql('INSERT INTO people VALUES(?,?,0,0) ON CONFLICT(uid) DO UPDATE SET card=excluded.card').run(uid,JSON.stringify({name,goal,color,pet}));
    return {}
   }

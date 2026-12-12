@@ -34,6 +34,16 @@ window.MimoMenus=(()=>{
    root.style.setProperty('--lens-glint',clamp(42+v*.035,18,82)+'%');
    root.style.setProperty('--lens-scale','1');root.style.setProperty('--lens-squash','1');
    const i=down?preview:selected;setLabel(i);
+   if(down&&down.tip){
+    const tip=down.tip;
+    const tx=clamp(down.left+g.x+g.w/2,58,window.innerWidth-58);
+    tip.style.transform='translate3d('+tx+'px,'+down.tipY+'px,0) translate(-50%,-100%)';
+    if(tip.dataset.choice!==String(i)){
+     tip.dataset.choice=String(i);
+     tip.textContent=buttons[i]?.innerText?.trim()||buttons[i]?.textContent||'';
+     if(!reduced())tip.animate([{scale:'.87',opacity:.7},{scale:'1.04',opacity:1},{scale:1}],{duration:180});
+    }
+   }
    root.style.setProperty('--label-shift',(reduced()?0:clamp(v*.012,-3.4,3.4)).toFixed(2)+'px');
    root.style.setProperty('--label-tilt',(reduced()?0:clamp(v*.009,-3.2,3.2)).toFixed(2)+'deg');
    root.style.setProperty('--label-stretch',String(1+Math.min(Math.abs(v)*.00006,.045)));
@@ -48,7 +58,7 @@ window.MimoMenus=(()=>{
    raf=0;if(!root.isConnected||document.hidden)return;
    const dt=last?clamp((t-last)/1000,.001,.025):1/60;last=t;
    if(reduced()){center=target;w=tw;v=wv=0}
-   else{v+=((target-center)*520-v*41)*dt;center+=v*dt;wv+=((tw-w)*540-wv*41)*dt;w+=wv*dt;
+   else{v+=down?((target-center)*1450-v*62)*dt:((target-center)*530-v*36)*dt;center+=v*dt;wv+=((tw-w)*540-wv*41)*dt;w+=wv*dt;
     if(Math.abs(center-target)<.08&&Math.abs(v)<.7){center=target;v=0}if(Math.abs(w-tw)<.08&&Math.abs(wv)<.7){w=tw;wv=0}}
    draw();if(v||wv||Math.abs(target-center)>.08||Math.abs(tw-w)>.08)raf=requestAnimationFrame(frame);
   }
@@ -68,28 +78,48 @@ window.MimoMenus=(()=>{
    }
    return true;
   }
-  function mark(i){preview=i;buttons.forEach((b,j)=>b.classList.toggle('glass-preview',j===i))}
+  function mark(i){if(preview===i&&buttons[i]?.classList.contains("glass-preview"))return;preview=i;buttons.forEach((b,j)=>b.classList.toggle('glass-preview',j===i))}
   function follow(e){
-   const r=root.getBoundingClientRect(),px=e.clientX-r.left-root.clientLeft,i=nearest(boxes,px);
+   const px=e.clientX-down.left,i=nearest(boxes,px);
    const b=boxes[i];target=clamp(px,boxes[0].x+boxes[0].w/2,boxes.at(-1).x+boxes.at(-1).w/2);tw=Math.min(width-6,b.w*1.14+Math.min(8,Math.abs(e.clientX-down.last)*.18));down.last=e.clientX;
    mark(i);schedule();
   }
   function start(e){
    if(e.isPrimary===false||e.button!==0||!e.target.closest(selector)||!measure()||current)return;
    const i=buttons.indexOf(e.target.closest(selector));if(i<0)return;
-   down={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,drag:false,pressed:i};current={root,move,end,cancel:()=>end({pointerId:down?.id},true)};
+   const box=root.getBoundingClientRect();
+   down={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,drag:false,pressed:i,left:box.left+root.clientLeft,box};
+   if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){
+    const press=down;
+    press.lift=()=>{
+     if(down!==press||press.tip||!root.isConnected)return;
+     const tip=document.createElement('div');
+     tip.className='mimo-finger-tip';tip.setAttribute('aria-hidden','true');
+     press.tip=tip;press.tipY=box.top>104?box.top-17:box.bottom+64;
+     document.body.append(tip);root.classList.add('lens-lifted');schedule()
+    };
+    press.delay=setTimeout(press.lift,175)
+   }current={root,move,end,cancel:()=>end({pointerId:down?.id},true)};
    const b=boxes[i];target=b.x+b.w/2;tw=Math.min(width-6,b.w*1.12);mark(i);root.classList.add('glass-hold');root.classList.remove('lens-empty');schedule();
   }
   function move(e){
    if(!down||e.pointerId!==down.id)return;
-   if(!down.drag){const kind=intent(e.clientX-down.x,e.clientY-down.y);if(kind==='scroll'){end(e,true);return}if(kind!=='drag')return;down.drag=true;root.classList.add('glass-drag');try{root.setPointerCapture(e.pointerId)}catch{}}
+   if(!down.drag){const kind=intent(e.clientX-down.x,e.clientY-down.y);if(kind==='scroll'){end(e,true);return}if(kind!=='drag')return;down.drag=true;down.lift?.();root.classList.add('glass-drag');try{root.setPointerCapture(e.pointerId)}catch{}}
    follow(e);if(e.cancelable)e.preventDefault();
   }
   function end(e,cancel=false){
    if(!down||e.pointerId!==down.id)return;
+   const {box,tip,delay}=down;
+   if(delay)clearTimeout(delay);
+   if(tip){if(!reduced()&&tip.animate){const bye=tip.animate([{opacity:1,scale:1},{opacity:0,scale:.81}],{duration:155,fill:'forwards'});bye.onfinish=()=>tip.remove()}else tip.remove()}
+   root.classList.remove('lens-lifted');
+   if(!cancel&&down.drag&&Number.isFinite(e.clientY)){
+    cancel=e.clientY<box.top-100||e.clientY>box.bottom+86||e.clientX<box.left-50||e.clientX>box.right+50;
+    if(!cancel)follow(e)
+   }
    const dragged=down.drag,i=preview,previous=selected;down=null;current=null;
    root.classList.remove('glass-hold','glass-drag');buttons.forEach(b=>b.classList.remove('glass-preview'));
-   if(dragged){blocked=performance.now()+450;try{if(root.hasPointerCapture(e.pointerId))root.releasePointerCapture(e.pointerId)}catch{}
+   if(dragged){blocked=performance.now()+100;try{if(root.hasPointerCapture(e.pointerId))root.releasePointerCapture(e.pointerId)}catch{}
     if(!cancel&&i>=0){buttons[i].click();if(i!==previous&&state.settings.haptics!==false)nativeSend({type:'haptic'});root.classList.remove('lens-landed');void lens.offsetWidth;root.classList.add('lens-landed')}
    }
    // For a normal tap, the browser's own click chooses; the mutation observer
@@ -97,7 +127,8 @@ window.MimoMenus=(()=>{
    measure();
   }
   root.addEventListener('pointerdown',start,opts);
-  root.addEventListener('lostpointercapture',e=>end(e,true),opts);
+  root.addEventListener('contextmenu',e=>e.preventDefault(),opts);
+  root.addEventListener('lostpointercapture',e=>{if(e.target===root)end(e,true)},opts);
   root.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<blocked&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}}, {...opts,capture:true});
   root.addEventListener('keydown',e=>{
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!e.target.closest(selector)||!measure())return;
@@ -105,7 +136,7 @@ window.MimoMenus=(()=>{
   },opts);
   const observer=new MutationObserver(records=>{if(!down&&records.some(x=>x.target!==root&&x.target!==lens))measure()});observer.observe(root,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed','aria-current','disabled']});
   const ro='ResizeObserver'in window?new ResizeObserver(measure):null;ro?.observe(root);
-  const api={measure,destroy(){if(current?.root===root){current=null;down=null}abort.abort();observer.disconnect();ro?.disconnect();cancelAnimationFrame(raf);lens.remove();registry.delete(root)}};
+  const api={measure,destroy(){if(current?.root===root)current.cancel();abort.abort();observer.disconnect();ro?.disconnect();cancelAnimationFrame(raf);lens.remove();registry.delete(root)}};
   registry.set(root,api);if(root.id==='duration-options')dynamic=api;measure();
   return api;
  }
@@ -126,5 +157,7 @@ window.MimoMenus=(()=>{
  const nav=document.querySelector('.nav'),vv=window.visualViewport;
  function syncViewport(){const focused=document.activeElement?.matches('input:not([type=range]),textarea,select');const keyboard=!!focused&&vv&&Math.abs((window.innerHeight-vv.height))>125;document.documentElement.classList.toggle('mimo-keyboard',!!keyboard)}
  vv?.addEventListener('resize',syncViewport,{passive:true});document.addEventListener('focusin',syncViewport);document.addEventListener('focusout',()=>requestAnimationFrame(syncViewport));
+ window.addEventListener('blur',()=>current?.cancel());
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')current?.cancel()});
  return {attach,refresh,toggleCategory,setCategory,geometry,nearest,intent};
 })();

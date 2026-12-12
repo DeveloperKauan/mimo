@@ -9,7 +9,8 @@ function saveClub(){
  try{localStorage.setItem(key,JSON.stringify(db));return true}
  catch{toast('Sem espaço local. As alterações duram só nesta aba.');return false}
 }
-const avatar=p=>'<img alt="'+names[p.pet]+'" src="models/'+p.pet+'.webp">';
+const extraFaces=adoptionIds.slice();
+const avatar=p=>p.pet>=6&&extraFaces[p.pet-6]?'<span class="pet-crop"><img alt="'+esc(itemBy(extraFaces[p.pet-6]).name)+'" src="'+petImage(extraFaces[p.pet-6])+'"></span>':'<img alt="'+names[p.pet]+'" src="models/'+p.pet+'.webp">';
 const img=p=>'<span class="portrait" style="--tone:'+colors[p.color]+'">'+avatar(p)+'</span>';
 const action=(label,fn,active=false)=>{
  const b=document.createElement('button');b.type='button';b.className='club-btn'+(active?' strong':'');b.textContent=label;b.onclick=fn;return b
@@ -152,8 +153,10 @@ function edit(pet=db.me.pet){
   $('sample').innerHTML=card({pet,color,name:$('nick').value||'Estudante',goal:$('motto').value});
   for(const [selector,value] of [['faces',pet],['tints',color]])Array.from($(selector).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===value)))
  }
- colors.forEach((c,i)=>{
+ names.concat(extraFaces).forEach((_,i)=>{
   const face=action('',()=>{pet=i;preview()});face.innerHTML=avatar({pet:i});$('faces').append(face);
+ });
+ colors.forEach((c,i)=>{
   const tint=action('',()=>{color=i;preview()});tint.style.background=c;tint.setAttribute('aria-label',['Menta','Pêssego','Lilás','Rosa','Azul','Mel'][i]);$('tints').append(tint)
  });
  const form=q('.editor');form.oninput=preview;preview();
@@ -173,7 +176,7 @@ function decode(text){
  const {id,name,pet,color,goal,at,keys,totals}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code),c=>c.charCodeAt(0))));
  const valid=(s,max)=>typeof s==='string'&&s.length<=max;
  if(!valid(id,20)||!/^[a-f0-9]{20}$/.test(id)||!valid(name,22)||!name.trim()||!valid(goal,56)||
- ![pet,color].every(x=>Number.isInteger(x)&&x>=0&&x<6)||!Number.isSafeInteger(at)||at<1||at>Date.now()+300000||
+ !Number.isInteger(pet)||pet<0||pet>=names.length+extraFaces.length||!Number.isInteger(color)||color<0||color>=6||!Number.isSafeInteger(at)||at<1||at>Date.now()+300000||
  !Array.isArray(keys)||keys.length!==3||keys.some((k,i)=>!valid(k,10)||!(i===2?/^\d{4}-\d\d$/:/^\d{4}-\d\d-\d\d$/).test(k))||
  !Array.isArray(totals)||totals.length!==3||totals.some((n,i)=>!Number.isInteger(n)||n<0||n>[1440,10080,44640][i]))throw Error();
  return {id,name,goal,pet,color,at,keys,totals}

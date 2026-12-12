@@ -36,8 +36,10 @@ function makeProgram(canvas,vs,fs){
  function upload(source){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.generateMipmap(gl.TEXTURE_2D)}
  return {gl,p,u,one:(n,x)=>gl.uniform1f(u(n),x),int:(n,x)=>gl.uniform1i(u(n),x),two:(n,a,b)=>gl.uniform2f(u(n),a,b),three:(n,a)=>gl.uniform3fv(u(n),a),upload,draw:()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
 }
-let waveGPU=null;
-try{waveGPU=makeProgram(waveCanvas,WAVE_VERTEX,WAVE_FRAGMENT)}catch(err){console.warn('Mimo Sweep fallback:',err.message)}
+let waveGPU=null,waveAttempted=false;
+function prepareWave(){if(waveAttempted||document.hidden)return;waveAttempted=true;
+try{waveGPU=makeProgram(waveCanvas,WAVE_VERTEX,WAVE_FRAGMENT)}catch(err){console.warn('Mimo Sweep fallback:',err.message)}}
+if(window.requestIdleCallback)window.requestIdleCallback(()=>{if(!reduced.matches&&state.settings.motion!==false)prepareWave()},{timeout:3500});
 root.classList.remove('mimo-live-gpu','mimo-optic-painted');
 root.dataset.cardRenderer='local';
 function resize(){const w=Math.max(1,window.innerWidth),hh=Math.max(1,window.innerHeight),scale=Math.min(mobile.matches?1:1.15,Math.sqrt(1050000/(w*hh)),window.devicePixelRatio||1),a=Math.max(1,Math.round(w*scale)),b=Math.max(1,Math.round(hh*scale));if(W===w&&H===hh&&pw===a&&ph===b)return;W=w;H=hh;pw=a;ph=b;for(const c of [scene,waveCanvas,particleCanvas]){c.width=pw;c.height=ph}dirty=true}
@@ -93,7 +95,7 @@ function celebrate(kind,source){
  const palette=kind==='adopt'||kind==='journey'?['#dfac55','#7fcbac','#a9b4f8','#fff5cc']:kind==='mission'?['#299b88','#7dd5b3','#ebc672','#e9fae6']:[theme.p.accent,theme.p.fish[0],theme.p.fish[2],lighten(theme.p.fish[1],.65)];
  const style={...SWEEP_STYLE,travel:1.55,particleLife:1.4,strength:.71,rimStrength:.75,particleCount:36};
  sweep={at:performance.now(),kind,x,y,style,source:{x:x-11,y:y-11,w:22,h:22},palette,field:new Float32Array(19),particles:makeParticles(style),spot:{x:0,y:0,a:0}};
- root.classList.add('mimo-sweeping');root.dataset.impact=kind;root.classList.add('mimo-impact');waveCanvas.style.opacity=waveGPU?'.76':'0';band.style.opacity='1';shock.style.setProperty('--shock-color',palette[1]);shock.classList.remove('active');void shock.offsetWidth;shock.classList.add('active');
+ prepareWave();root.classList.add('mimo-sweeping');root.dataset.impact=kind;root.classList.add('mimo-impact');waveCanvas.style.opacity=waveGPU?'.76':'0';band.style.opacity='1';shock.style.setProperty('--shock-color',palette[1]);shock.classList.remove('active');void shock.offsetWidth;shock.classList.add('active');
  // A synchronized, bounded CSS translate moves independent visual layers.
  // The document/viewport and the fixed navigation's containing block stay put.
  if(!waveGPU){cssFallback=document.createElement('div');cssFallback.className='mimo-sweep-fallback';cssFallback.style.setProperty('--wave-a',palette[0]);cssFallback.style.setProperty('--wave-b',palette[1]);cssFallback.style.setProperty('--wave-c',palette[2]);document.body.append(cssFallback)}dirty=true;schedule();

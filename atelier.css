@@ -1,0 +1,113 @@
+/* The controls stay opaque at rest. Only the active lens lifts. */
+body #shop.fitting>:is(#world-hero,#realm-note,#shop-tabs,#catalog-heading,#shop-items),body #shop:not(.fitting)>#atelier{display:none!important}
+body #shop.fitting .shop-heading{display:none!important}
+body #shop.fitting{gap:10px}
+#atelier{grid-column:1/-1;width:100%;min-width:0}
+body #mirror{position:relative;isolation:isolate;border-radius:30px;background:radial-gradient(ellipse at 50% 40%,#fff9e4,#dff2e9 67%,#c4e5de);color:#123738;box-shadow:inset 0 2px 1px #ffffffbc,0 8px 22px #25574610;padding:12px;overflow:hidden}
+html[data-appearance=dark] body #mirror{background:radial-gradient(ellipse at 50% 40%,#38576b,#192d40 70%);color:#f2ffff}
+#mirror:before,#mirror:after{content:'';position:absolute;z-index:-1;border-radius:100%;border:1px solid #5a9d9529;inset:7% 12% 20%;transform:rotate(-15deg)}
+#mirror:after{transform:rotate(16deg);inset:11% 14% 24%}
+.at-top,#at-actions,#at-meta{display:flex;gap:8px;align-items:center;justify-content:space-between}
+body #atelier button{font-weight:800;font-size:13px;line-height:1.2;min-width:0;min-height:42px;color:inherit;touch-action:pan-y;transition:background .18s,scale .18s}
+body #atelier button:active{scale:.97}
+body #atelier .at-top button,body #atelier #at-summary,body #at-meta button{padding-inline:12px;background:var(--control-raised);color:var(--ink);border-radius:18px}
+#at-mode{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#runway{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;position:relative}
+#runway:before{content:'';position:absolute;bottom:2%;left:28%;width:44%;height:9%;background:radial-gradient(ellipse,#1636363b,transparent 70%);z-index:-1}
+body #runway button{font-size:32px;background:var(--control-raised);color:var(--ink);border-radius:50%;padding-bottom:4px}
+#model{width:100%;height:clamp(140px,24svh,246px);transition:transform .26s cubic-bezier(.19,1.5,.35,1);touch-action:pan-y;cursor:grab}
+#model svg{height:100%;display:block;overflow:visible;width:100%}
+#at-name{font:900 19px/1.15 MimoRound,sans-serif;letter-spacing:-.035em;text-align:center;padding:3px 0 11px;text-wrap:balance}
+body #at-actions button{height:48px}
+body #atelier #at-apply{flex:1;width:auto;padding-inline:8px;background:#116450!important;color:white!important;border-radius:18px}
+body #atelier #at-apply:disabled{opacity:.75}
+#at-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 5px;gap:0;padding:4px}
+body #at-tabs button{padding:0;font-size:12px}
+#at-meta{gap:5px;margin-bottom:6px}
+body #at-meta button{font-size:12px;min-height:38px}
+#at-meta button[hidden]{display:none!important}
+body #at-meta button[aria-pressed=true]{color:#fff;background:#0f6252}
+#at-count{font-size:12px;font-weight:750;margin-right:auto;background:var(--card-solid);color:var(--ink);padding:8px 10px;border-radius:15px}
+#rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:pan-y}
+#rack,#model,#at-tabs,.mimo-lens-group,#faces,#tints,.periods{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body #rack button{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;background:var(--card-solid);color:var(--ink);border:2px solid transparent;border-radius:20px;padding:3px 4px 10px;box-shadow:0 4px 13px #0c3d3610}
+body #rack button[aria-pressed=true]{border-color:var(--positive);box-shadow:0 0 0 2px var(--card-solid)}
+body #rack button[aria-pressed=true]:after{content:'✓';position:absolute;top:5px;right:5px;background:#096854;color:white;font-size:12px;border-radius:99px;padding:3px 5px}
+#rack b{line-height:1.14;font-size:12px;margin:auto 0;overflow-wrap:anywhere}
+#rack small{font-size:11px;color:var(--muted)}
+.miniature{width:100%;aspect-ratio:1.11;display:grid;place-items:center;pointer-events:none}
+.miniature :is(img,svg){width:100%;height:100%;max-height:130px;object-fit:contain}
+#at-hint{margin:12px auto;background:var(--card-solid);color:var(--muted);font-size:13px;padding:12px;border-radius:18px}
+#pet-profile{text-align:center}
+#pet-profile svg,#closet-summary svg{display:block;max-width:100%;height:clamp(128px,23svh,230px);margin:auto}
+body #closet-summary button:not(.primary){display:flex;align-items:center;gap:10px;width:100%;color:var(--ink);padding:12px 6px;border-bottom:1px solid var(--line);font-size:14px;min-height:44px}
+body #closet-summary button:disabled{opacity:.7}
+#closet-summary span{margin-right:auto;text-align:left}
+#closet-summary small{color:var(--muted)}
+body #closet-summary .primary{width:100%}
+#atelier.scrubbing #model{transition-duration:80ms}
+#atelier.scrubbing #mirror{box-shadow:inset 0 2px 4px white,0 6px 18px #20594325}
+@media(min-width:850px){
+ body #atelier{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;align-items:start;grid-template-rows:auto auto 1fr auto}
+ #mirror{grid-column:1;grid-row:1/5;position:sticky!important;top:18px}
+ #atelier #model{height:310px}
+ #at-tabs,#at-meta,#rack,#at-hint{grid-column:2;margin:0}
+}
+@media(max-height:700px) and (max-width:849px){
+ #atelier #model{height:130px}
+ #mirror{padding:8px!important}
+ body #at-actions button{height:42px}
+}
+@media(max-width:360px){
+ body #atelier .at-top button,body #atelier #at-summary,body #at-meta button{padding-inline:8px;font-size:11px}
+ #at-mode,#at-count{font-size:11px}
+ #at-name{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){#atelier *{transition:none!important}}
+html[data-motion=off] #atelier *{transition:none!important}
+body .mimo-finger-tip{position:fixed;inset:0 auto auto 0;z-index:999999;pointer-events:none;display:flex;justify-content:center;align-items:center;width:max-content;max-width:112px;min-width:70px;height:43px;padding:0 14px;border-radius:24px;text-align:center;font:900 15px/1 MimoRound,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card-solid) 90%,transparent);box-shadow:inset 0 1px 1px #fff9,inset 0 -4px 10px #3485711f,0 8px 20px #183f3e22;border:1px solid var(--nav-edge);backdrop-filter:blur(15px) saturate(150%);-webkit-backdrop-filter:blur(15px) saturate(150%);transform-origin:0 0}
+html.mimo-atmosphere-ready[data-appearance] body .mimo-lens-group.lens-lifted .mimo-menu-lens{background:linear-gradient(152deg,var(--lens-a),var(--lens-b))!important;box-shadow:inset 1px 2px 2px #fffc,inset 0 -2px 4px #25796739,0 3px 10px var(--lens-shadow);border:1px solid var(--lens-edge)}
+html.mimo-atmosphere-ready[data-appearance] body .mimo-lens-group.lens-lifted .mimo-lens-content{scale:1.075;transition:scale .16s ease-out}
+html.mimo-atmosphere-ready[data-appearance] body :is(nav.nav,nav.nav button){touch-action:none}
+body :is(.periods,#faces,#tints,#appearance-options,.switch),body :is(.periods,#faces,#tints,#appearance-options) button{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body .app .switch.gliding i{transform:translate3d(var(--travel),0,0) scale(1.16,1.04)!important;transition:none}
+body .gliding .under-finger{scale:1.075;box-shadow:0 3px 15px #264f5033,inset 0 2px 2px #fffc!important;outline:2px solid var(--positive)!important;z-index:1}
+body .gliding button:not(.under-finger){opacity:.76}
+body #shop .shop-heading{display:none!important}
+body #shop.active:not(.fitting)>.shop-heading{display:none!important}
+#at-hint:empty{display:none}
+body #at-minibar{display:none}
+@media(max-width:849px){
+ body #atelier.browsing #at-minibar{position:fixed;z-index:30;left:50%;top:calc(8px + env(safe-area-inset-top));width:min(94%,510px);transform:translateX(-50%);display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card-solid);color:var(--ink);border-radius:25px;padding:5px 10px 5px 4px;box-shadow:0 5px 20px #112f3530;text-align:left}
+ body #at-minibar svg{width:86px;height:78px;flex:none}
+ #at-minibar span{font-size:13px;font-weight:800;flex:1}
+ #at-minibar b{font-size:12px;padding-right:8px}
+}
+html[data-motion=off] .gliding .under-finger{scale:1}
+@media(prefers-reduced-motion:reduce){body .gliding .under-finger{scale:1}}
+body .pet-crop{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1;flex:none}
+body .identity>.pet-crop{width:27%;max-width:98px}
+body :is(.identity,.portrait,#faces) .pet-crop img{position:absolute;max-width:none;width:155%!important;height:auto;left:-27.5%;top:-14%;pointer-events:none}
+body #faces{max-height:165px;overflow:auto;padding:5px;margin:-4px;scrollbar-width:thin;align-items:center}
+body #faces button{aspect-ratio:1;touch-action:pan-y}
+body #at-companion{width:48px;min-width:44px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--control-surface);padding:0;overflow:visible}
+#at-companion svg{width:65px;height:52px;margin:-4px -9px;pointer-events:none}
+body.solo #at-companion{display:none}
+body #at-companion img{width:42px;height:42px}
+body .app #focus:has(#at-companion) .timer-context{gap:6px;align-items:center}
+@media(max-width:374px){body .app #focus #at-companion{display:none}}
+@media(max-height:700px){body .app #focus #at-companion{display:none}}
+body .app #at-world{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;grid-column:1/-1}
+body .app #at-world button{font-size:12px;min-height:42px;font-weight:800}
+body #shop.fitting #at-world,body #shop:not(.fitting) #shop-tabs{display:none!important}
+body #shop:not(.fitting) #realm-note{display:none}
+#at-world-more{display:flex;justify-content:flex-end;gap:8px;grid-column:1/-1}
+body #shop.fitting #at-world-more{display:none}
+body #at-world-more button{min-height:40px}
+body .app #focus .timer-context>span:has(#mode-context){flex:1;min-width:0}
+body .app #focus .timer-context #mode-reward{font-size:12px}
+@media(max-width:520px){body .app #focus #session-live{display:none!important}}
+body #shop:not(.fitting) #at-world-more+div[hidden]{display:none!important}
+body #at-tabs .mimo-lens-content,body #at-world .mimo-lens-content{font-size:clamp(10px,3vw,12px)}
+@media(max-width:360px){body #at-tabs button,body .app #at-world button{font-size:10px;padding:2px}}
+@media(prefers-reduced-motion:reduce){body #atelier .actor,body .lens-lifted .mimo-lens-content{transition:none!important}}
