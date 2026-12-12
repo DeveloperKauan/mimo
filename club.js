@@ -29,44 +29,101 @@ function updateAvatar(){
 }
 updateAvatar();
 let range=1;
-let room=null,peers=[],busy=false,sessionAtJoin='',lastSync=0;
-function session(){return sessionStorage.getItem('mimo.plus.session')||''}
-function resetRoom(){room=null;peers=[];sessionAtJoin='';lastSync=0}
-async function joinRoom(op,code){
- if(busy)return;
- busy=true;
- try{
-  const token=session();
-  const result=await window.mimoRoom({op:op==='resume'?'sync':op,code,profile:own()});
-  if(token!==session())return;
-  if(op==='leave')resetRoom();
-  else{room=result.code;peers=result.peers;sessionAtJoin=token;lastSync=Date.now()}
-  if(op!=='sync')closeModal();
-  draw()
- }catch(e){if(op!=='sync')toast('Confira o código, o acesso e a conexão.');else toast('Sem atualização da sala.')}
- finally{busy=false}
+db.groups??=[];
+let selected='';
+function groupForm(group){
+ showModal(group?'Editar grupo':'Novo grupo',
+ '<label>Nome do grupo<input id="group-name" class="field" maxlength="32" value="'+esc(group?.title||'')+'" placeholder="Ex. Estatística USP"></label><p>Selecione os amigos que entram neste ranking local.</p><div id="members"></div><div id="manage"></div>');
+ for(const f of db.friends){
+  const label=document.createElement('label');label.innerHTML='<input type="checkbox" value="'+f.id+'">'+img(f)+'<strong>'+esc(f.name)+'</strong>';
+  label.firstChild.checked=group?.members.includes(f.id)||false;$('members').append(label)
+ }
+ if(!db.friends.length)$('members').textContent='Adicione amigos por cartão para incluí-los depois.';
+ $('manage').append(action('Salvar grupo',()=>{
+  const title=$('group-name').value.trim();if(!title){$('group-name').focus();return}
+  const members=[...$('members').querySelectorAll(':checked')].map(c=>c.value);
+  selected=group?.id||id();db.groups=db.groups.filter(g=>g.id!==selected).concat({title,id:selected,members});saveClub();closeModal();draw()
+ },true));
+ if(group)$('manage').append(action('Excluir',()=>{
+  if(!confirm('Excluir só este grupo local?'))return;
+  db.groups=db.groups.filter(g=>g.id!==group.id);selected='';saveClub();closeModal();draw()
+ }))
 }
-async function manageRoom(){
- if(!session()){tab('settings');toast('Entre com seu e-mail para usar as salas.');return}
- let info;
- try{info=await window.mimoRoom({op:'info'})}catch{toast('Não foi possível consultar a sala.');return}
- showModal('Sala por convite','<p>Ao entrar, você compartilha seu perfil, os totais de foco e a hora da atualização com até 49 colegas. Qualquer participante pode repassar o código. A sala atualiza a cada minuto enquanto a aba Turma estiver visível.</p><input class="field" aria-label="Código da sala" placeholder="Código da sala" id="room-code"><div id="room-actions"></div>');
- const field=$('room-code'),actions=$('room-actions');
- if(info.code){
-  field.value=info.code;field.readOnly=true;field.onclick=()=>field.select();
-  actions.append(action('Copiar convite',async()=>{try{await navigator.clipboard.writeText(info.code);toast('Código copiado')}catch{field.select()}}),
-   action('Atualizar sala',()=>joinRoom('resume',info.code),true),
-   action('Sair e apagar meu cartão da sala',()=>joinRoom('leave')))
- }else{
-  resetRoom();
-  actions.append(action('Entrar com código',()=>joinRoom('join',field.value.trim()),true),action('Criar sala',()=>joinRoom('create')))
+function scopes(group){
+ const bar=document.createElement('div');bar.className='scopes';
+ const list=document.createElement('select');list.setAttribute('aria-label','Ranking de amigos ou grupo');
+ list.append(new Option('Todos os amigos',''));for(const g of db.groups)list.append(new Option(g.title,g.id));
+ list.value=selected;list.onchange=()=>{selected=list.value;draw()};
+ bar.append(list,action('+ Grupo',()=>groupForm()));q('.club-head').after(bar);
+ if(group)q('.club-head').append(action('Membros',()=>groupForm(group)));
+ if(window.mimoRoom)club.append(action('Rankings online',()=>online()))
+}
+const session=()=>sessionStorage.getItem('mimo.plus.session');
+let enrolled='',current='friends',serverPeriod=1,lastLive=false,lastPulse=0;
+const api=payload=>window.mimoRoom(payload);
+const safe=fn=>async()=>{try{await fn()}catch{toast('Confira o acesso e tente novamente.')}};
+function pulse(){
+ if(!enrolled||enrolled!==session())return;
+ const live=!!state.timer.end&&state.timer.mode==='focus'&&state.timer.end>Date.now();
+ if(live!==lastLive||(live&&Date.now()-lastPulse>26000)){
+  lastLive=live;lastPulse=Date.now();api({op:'pulse',live}).catch(()=>{lastPulse=0})
  }
 }
-if(window.mimoRoom)setInterval(()=>{
- if(!room||document.hidden||!progress.classList.contains('active'))return;
- if(sessionAtJoin!==session()){resetRoom();draw();return}
- if(Date.now()-lastSync>=60000&&!$('modal').classList.contains('show'))joinRoom('sync',room)
-},10000);
+async function online(){
+ if(!session()){tab('settings');toast('Entre na conta por e-mail.');return}
+ try{
+  const token=session(),info=await api({op:'info'});if(token!==session())return;
+  if(!info.enrolled){
+   showModal('Rankings online',card(db.me)+'<p>Compartilhe seu perfil, status de estudo e minutos registrados pelo servidor com amigos aceitos e membros dos seus grupos. As tarefas e matérias ficam neste aparelho. O tempo online conta a partir da adesão.</p><div id="net"></div>');
+   $('net').append(action('Participar',safe(async()=>{await api({op:'enroll',profile:db.me});await online()}),true));return
+  }
+  enrolled=token;pulse();
+  if(!info.groups.some(g=>g.gid===current))current='friends';
+  showModal('Rankings online','<div id="net"><select class="field" aria-label="Grupo online" id="scope"></select><div class="periods" id="span"></div><div id="net-list"></div><p>Horário de Brasília. O tempo online depende da conexão durante a sessão.</p><div class="scopes"><input class="field" id="group-title" placeholder="Nome do grupo" maxlength="32" aria-label="Nome do grupo"><button class="club-btn" id="create-group">Criar grupo</button></div><div class="scopes"><input class="field" id="invite" aria-label="Código de convite" placeholder="Código de convite"><button class="club-btn" id="enter-group">Aceitar</button></div><div id="net-tools"></div></div>');
+  const scope=$('scope'),tools=$('net-tools');
+  scope.append(new Option('Amigos','friends'));info.groups.forEach(g=>scope.append(new Option(g.title,g.gid)));scope.value=current;
+  scope.onchange=()=>{current=scope.value;online()};
+  ['Hoje','Semana','Mês'].forEach((v,i)=>$('span').append(action(v,()=>{serverPeriod=i;online()},serverPeriod===i)));
+  $('create-group').onclick=safe(async()=>{current=(await api({op:'create',title:$('group-title').value})).gid;await online()});
+  $('enter-group').onclick=safe(async()=>{current=(await api({op:'join',code:$('invite').value.trim()})).gid;await online()});
+  const owner=info.groups.find(g=>g.gid===current)?.owner;
+  if(owner||current==='friends')tools.append(action('Gerar convite de uso único',safe(async()=>{
+   const result=await api({op:'invite',gid:current});
+   if(!scope.isConnected)return;
+   $('invite').value=result.code;$('invite').select();
+   try{await navigator.clipboard.writeText(result.code);toast('Convite copiado. Válido por 24 h.')}catch{toast('Copie o código. Validade de 24 h.')}
+  }),true),action('Revogar convite',safe(async()=>{await api({op:'revoke',gid:current});toast('Convite revogado')})));
+  if(current!=='friends')tools.append(action(owner?'Encerrar grupo':'Sair do grupo',safe(async()=>{
+   if(confirm(owner?'Encerrar o grupo para todos?':'Sair deste grupo?')){await api({op:'leave',gid:current});await online()}
+  })));
+  tools.append(action('Excluir participação online',safe(async()=>{
+   if(confirm('Apagar perfil social, tempo online, amizades e grupos que criou?')){await api({op:'erase'});enrolled='';closeModal()}
+  })));
+  await refresh()
+ }catch{toast('Sem conexão com o ranking.')}
+}
+async function refresh(){
+ const list=$('net-list'),token=session(),gid=current;if(!list)return;
+ const {rows}=await api({op:'rank',gid});
+ if(!list.isConnected||gid!==current||token!==session())return;
+ list.replaceChildren();let rank=0;
+ rows.sort((a,b)=>b.totals[serverPeriod]-a.totals[serverPeriod]).forEach((p,i)=>{
+  const n=p.totals[serverPeriod];if(!i||rows[i-1].totals[serverPeriod]!==n)rank=i+1;
+  const row=action('',safe(async()=>{
+   if(!p.mine&&confirm('Remover este participante? Só o responsável pode remover membros do grupo.')){await api({op:'remove',gid,target:p.id});await refresh()}
+  }));
+  row.className='player'+(p.mine?' myself':'');
+  row.innerHTML='<b>'+rank+'º</b>'+img(p)+'<span><b>'+esc(p.name)+'</b><small>'+(p.live?'Estudando agora':esc(p.goal))+'</small></span><b>'+time(n)+'</b>';
+  list.append(row)
+ })
+}
+if(window.mimoRoom){
+ const init=async()=>{if(session()&&(await api({op:'info'})).enrolled){enrolled=session();pulse()}};
+ init().catch(()=>{});
+ window.addEventListener('mimo-auth',()=>{enrolled='';init().catch(()=>{})});
+ const old=renderTimer;renderTimer=function(){old();pulse()};
+ setInterval(()=>{pulse();if(!document.hidden&&$('modal').classList.contains('show')&&$('net-list'))refresh().catch(()=>{$('net-list')?.replaceChildren('Sem conexão')})},15000)
+}
 function periods(date){
  const d=new Date(date),m=new Date(d);m.setDate(d.getDate()-(d.getDay()+6)%7);
  return [dateKey(d),dateKey(m),dateKey(d).slice(0,7)]
@@ -102,7 +159,7 @@ function edit(pet=db.me.pet){
  const form=q('.editor');form.oninput=preview;preview();
  form.onsubmit=e=>{
   e.preventDefault();Object.assign(db.me,{name:$('nick').value.trim()||'Estudante',goal:$('motto').value.trim(),pet,color});
-  db.team=$('team').value.trim()||'Minha turma';saveClub();updateAvatar();closeModal();draw();toast('Perfil atualizado')
+  db.team=$('team').value.trim()||'Minha turma';saveClub();if(enrolled&&enrolled===session())api({op:'profile',profile:db.me}).catch(()=>toast('Perfil salvo só no dispositivo.'));updateAvatar();closeModal();draw();toast('Perfil atualizado')
  }
 }
 function link(){
@@ -142,27 +199,26 @@ function receive(text){
  if(old&&old.at>=p.at){toast('Você já tem esta versão ou uma mais recente.');return}
  showModal(old?'Atualizar cartão':'Convite para estudar',card(p)+'<p>'+stamp(p)+' · '+time(p.totals[0])+' no dia, '+time(p.totals[1])+' na semana e '+time(p.totals[2])+' no mês.</p><p>Cartão não verificado. Os dados ficam neste aparelho.</p><div id="accept"></div>');
  $('accept').append(action(old?'Atualizar na turma':'Adicionar à turma',()=>{
-  db.friends=db.friends.filter(f=>f.id!==p.id).concat(p);saveClub();closeModal();draw()
+  db.friends=db.friends.filter(f=>f.id!==p.id).concat(p);if(selected){const g=db.groups.find(g=>g.id===selected);if(g&&!g.members.includes(p.id))g.members.push(p.id)}saveClub();closeModal();draw()
  },true))
 }
 function details(p){
  if(p.id===db.me.id)return edit();
- if(room){showModal('Colega de sala',card(p)+'<p>Atualizado em '+stamp(p)+'</p>');return}
  showModal('Cartão da turma',card(p)+'<p>Atualizado em '+stamp(p)+'. Peça um novo cartão para atualizar os minutos.</p><div id="manage"></div>');
  $('manage').append(action('Atualizar com link',add),action('Remover da turma',()=>{
-  if(confirm('Remover este cartão do aparelho?')){db.friends=db.friends.filter(f=>f.id!==p.id);saveClub();closeModal();draw()}
+  if(confirm('Remover este cartão do aparelho?')){db.friends=db.friends.filter(f=>f.id!==p.id);db.groups.forEach(g=>g.members=g.members.filter(v=>v!==p.id));saveClub();closeModal();draw()}
  }))
 }
 function draw(){
- const me=own();
- club.innerHTML='<div class="club-head"><h2>'+esc(db.team)+'</h2></div><div class="periods"></div><div class="standings"></div><div class="club-actions"></div><p class="club-note"></p>';
- q('.club-head').append(action('Editar perfil',()=>edit()));
+ const me=own(),group=db.groups.find(g=>g.id===selected);
+ club.innerHTML='<div class="club-head"><h2>'+esc(group?.title||db.team)+'</h2></div><div class="periods"></div><div class="standings"></div><div class="club-actions"></div><p class="club-note"></p>';
+ if(!group)q('.club-head').append(action('Editar perfil',()=>edit()));scopes(group);
  ['Hoje','Semana','Mês'].forEach((label,i)=>{
   const b=action(label,()=>{range=i;draw();q('.periods').children[i].focus({preventScroll:true})},range===i);
   b.setAttribute('aria-pressed',String(range===i));q('.periods').append(b)
  });
  const score=p=>p.keys[range]===me.keys[range]?p.totals[range]:-1;
- if(room&&sessionAtJoin!==session())resetRoom();const all=[me,...(room?peers:db.friends)].sort((a,b)=>score(b)-score(a));
+ const all=[me,...db.friends.filter(p=>!group||group.members.includes(p.id))].sort((a,b)=>score(b)-score(a));
  let rank=0;
  all.forEach((p,i)=>{
   const n=score(p);
@@ -172,8 +228,7 @@ function draw(){
   q('.standings').append(row)
  });
  q('.club-actions').append(action('Meu cartão',share,true),action('+ Adicionar',add));
- q('.club-note').textContent=(db.friends.length?'Totais enviados pelos amigos. Troquem novos cartões para atualizar.':'Troque cartões com amigos para comparar o tempo de foco.')+(range===1?' A semana começa na segunda.':'');
- if(window.mimoRoom){club.append(action(room?'Gerenciar sala':'Sala por convite',manageRoom));if(room){q('.club-actions').replaceChildren(action('Atualizar sala',()=>joinRoom('sync',room),true),action('Ver cartões',()=>{resetRoom();draw()}));q('.club-note').textContent='Sala por convite · última atualização '+new Date(lastSync).toLocaleTimeString('pt-BR');}}
+ q('.club-note').textContent='Ranking local, sem verificação. '+(db.friends.length?'Totais enviados pelos amigos. Troquem novos cartões para atualizar.':'Troque cartões com amigos para comparar o tempo de foco.')+(range===1?' A semana começa na segunda.':'');
 }
 for(const [section,item] of Object.entries({shop:'gift',unlock:'coins',progress:'podium'})){const art=new Image();art.src='models/'+item+'.webp';art.alt='';art.className='club-art';q('#'+section+' .heading').append(art)}
 heading.querySelector('h1').textContent='Ranking de foco';
@@ -187,7 +242,7 @@ window.addEventListener('focus',()=>{if(progress.classList.contains('active'))dr
 function route(){
  const hash=location.hash;
  if(!/^#(turma$|perfil$|pet=[0-5]$|card=)/.test(hash))return;
- tab('progress');
+ selected='';tab('progress');
  if(hash.startsWith('#card='))receive(hash);
  if(hash==='#perfil')edit();
  if(hash.startsWith('#pet='))edit(Number(hash.slice(-1)));

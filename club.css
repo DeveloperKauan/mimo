@@ -63,3 +63,22 @@ body .app #unlock .club-art{align-self:flex-start;transform:translateY(-10px)}
 body .app .section .heading:first-child:has(.club-art){display:flex;align-items:center;gap:4px}
 body .app .section .heading:first-child:has(.club-art) p{font-size:13px}
 #room-actions{display:grid;gap:10px;margin-top:15px}
+body .scopes{display:flex;align-items:center;gap:8px;min-width:0}
+body .scopes :is(select,input),body #net select{flex:1;min-width:0;width:100%;background:var(--control-surface);color:var(--ink);font:700 14px MimoText,sans-serif;min-height:44px;padding:8px;border-radius:14px;border:1px solid var(--line)}
+#members label{display:flex;align-items:center;gap:8px;margin-block:8px;overflow-wrap:anywhere}
+#members input{width:22px;height:22px}
+#net,#net-tools{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.study-tools{margin-top:10px}
+body .study-tools .club-btn{padding:8px;font-size:12px}
+body.solo .study-tools{display:none}
+#ritual-panel>.club-btn{margin-top:12px;width:100%}
+#planner,#agenda-list{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#agenda-list span{flex:1;overflow-wrap:anywhere}
+.blocks{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(12,auto);grid-auto-flow:column;gap:3px 12px;margin:10px 0}
+.blocks div{display:grid;grid-template-columns:18px repeat(6,1fr);gap:2px;font-size:11px}
+.blocks i{border-radius:3px;background:var(--control-surface)}
+.legend{display:inline-block;margin-right:10px;padding-left:5px;font-size:12px}
+#calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-height:215px;overflow:auto}
+body #calendar button{min-height:34px;min-width:0;padding:0;border-radius:9px;font-size:12px}
+body #study-period button{font-size:12px}
+@media(max-width:350px){body .study-tools .club-btn{font-size:11px;padding:6px}body .study-tools{gap:4px}}

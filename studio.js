@@ -107,7 +107,7 @@ async function call(path,data={}){
  }
  return r.json()
 }
-function forget(){session='';sessionStorage.removeItem(sessionKey)}
+function forget(){session='';sessionStorage.removeItem(sessionKey);window.dispatchEvent(new Event('mimo-auth'))}
 function action(label,fn,primary=false){
  const b=button(label,async()=>{
   if(panel.getAttribute('aria-busy')==='true')return;
@@ -134,7 +134,7 @@ function login(){
   const verify=action('Entrar',async()=>{
    if(!code.reportValidity())return;
    const result=await call('/verify',{email:address,code:code.value});
-   session=result.token;sessionStorage.setItem(sessionKey,session);await account()
+   session=result.token;sessionStorage.setItem(sessionKey,session);window.dispatchEvent(new Event('mimo-auth'));await account()
   },true);
   code.onkeydown=e=>{if(e.key==='Enter')verify.click()};code.focus();
   action('Trocar e-mail ou reenviar',login)
@@ -176,6 +176,7 @@ async function account(){
  view('Minha assinatura','Consulte seu plano e gerencie o acesso.');
  action('Atualizar plano',account);action('Sair',logout);
  const a=await call('/account');
+ if(a.billingDisabled){view('Conta conectada','Abra Turma para gerenciar amigos e grupos.');action('Sair',logout);return}
  const price=(a.price/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  view(a.active?'Plus ativo':a.existing?'Confira sua assinatura':price+' por mês',a.active?'Ao atualizar, enviamos só datas e minutos de foco dos últimos 28 dias. Para a mesma data guardamos o maior total entre aparelhos. As tarefas ficam aqui.':a.existing?'Consulte a situação do pagamento no portal.':'Relatório de 28 dias com totais salvos na conta. Renovação mensal automática. Cancele pelo portal de assinatura.');
  if(a.active)action('Atualizar e abrir relatório',async()=>{

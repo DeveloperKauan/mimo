@@ -38,6 +38,37 @@ with sync_playwright() as pw:
  p.goto(link);p.wait_for_timeout(250)
  assert not p.is_visible('#accept')
  p.reload();p.click('[data-tab=progress]')
+ p.get_by_text('+ Grupo',exact=True).click()
+ p.fill('#group-name','Biblioteca')
+ p.click('#members input')
+ p.click('#manage .strong')
+ assert p.locator('.player').count()==2
+ p.get_by_text('+ Grupo',exact=True).click()
+ p.fill('#group-name','Apenas eu')
+ p.click('#manage .strong')
+ assert p.locator('.player').count()==1
+ p.select_option('#club select',value='')
+ assert p.locator('.player').count()==2
+ p.click('[data-tab=focus]')
+ p.get_by_text('+ Matéria',exact=True).click()
+ p.fill('#subject-name','Cálculo')
+ p.click('.editor .primary')
+ p.click('#slide-start')
+ p.wait_for_timeout(400)
+ p.evaluate('state.timer.end=Date.now();complete()')
+ assert p.evaluate('state.history.at(-1).subject')=='Cálculo'
+ p.get_by_text('Agenda',exact=True).click()
+ assert p.locator('.blocks i').count()==144
+ p.fill('#planner form input','Resolver lista')
+ p.click('#planner form button')
+ assert 'Resolver lista' in p.locator('#agenda-list').inner_text()
+ p.click('#carry')
+ assert 'Resolver lista' in p.locator('#agenda-list').inner_text()
+ p.click('#prev-day')
+ assert not p.locator('#agenda-list').inner_text()
+ p.click('#close-modal')
+ p.click('[data-tab=progress]')
+ assert 'Cálculo' in p.locator('#breakdown').inner_text()
  assert p.locator('.player').count()==2
  p.once('dialog',lambda d:d.accept());p.locator('.player').first.click()
  p.get_by_text('Remover da turma').click()

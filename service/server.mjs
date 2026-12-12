@@ -1,16 +1,17 @@
 // Node 24, one instance with a persistent SQLite volume behind an HTTPS proxy.
+import {social} from './social.mjs';
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,randomInt,createHmac} from 'node:crypto';
 const {APP_URL,SECRET,STRIPE_KEY,PRICE_ID,RESEND_KEY,FROM,DB_PATH,PORT=8080}=process.env;
-if(!APP_URL?.startsWith('https://')||!DB_PATH||!(SECRET?.length>=32)||!STRIPE_KEY||!PRICE_ID||!RESEND_KEY||!FROM)throw Error('Missing configuration');
+if(!APP_URL?.startsWith('https://')||!DB_PATH||!(SECRET?.length>=32)||!RESEND_KEY||!FROM)throw Error('Missing configuration');
 const origin=new URL(APP_URL).origin;
 const db=new DatabaseSync(DB_PATH);
 db.exec(`CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,customer TEXT);
 CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,hash TEXT,until INTEGER,tries INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,email TEXT,until INTEGER);
 CREATE TABLE IF NOT EXISTS totals(email TEXT,day TEXT,minutes INTEGER,PRIMARY KEY(email,day));
-CREATE TABLE IF NOT EXISTS club(member TEXT PRIMARY KEY,room TEXT,profile TEXT,updated INTEGER);
+
 CREATE TABLE IF NOT EXISTS limits(k TEXT PRIMARY KEY,hits INTEGER,until INTEGER)`);
 const query=s=>db.prepare(s);
 const hash=s=>createHmac('sha256',SECRET).update(s).digest('hex');
@@ -27,13 +28,14 @@ async function stripe(path,data,key){
  const response=await fetch('https://api.stripe.com/v1/'+path,{headers,method:data?'POST':'GET',body:data?new URLSearchParams(data):undefined,signal:AbortSignal.timeout(12000)});
  check(response.ok,502);return response.json()
 }
+const handleSocial=social(db,hash,check);
 async function route(path,data,token,ip){
  const now=Date.now();
  limit('ip'+ip,120,60000);
  for(const t of ['codes','sessions'])query('DELETE FROM '+t+' WHERE until<=?').run(now);
  if(path==='/code'||path==='/verify'){
-  const email=String(data.email||'').trim().toLowerCase();
-  check(email.length<255&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  check(typeof data?.email==='string');const email=String(data.email||'').trim().toLowerCase();
+  check(/^[a-z0-9._%+~-]+@[a-z0-9.-]+$/.test(email)&&email.length<255&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
   if(path==='/code'){
    limit('send'+ip,10,3600000);limit('mail'+hash(email),3,900000);limit('global',100,3600000);
    const code=String(randomInt(100000,1000000));
@@ -52,36 +54,9 @@ async function route(path,data,token,ip){
  const user=query('SELECT u.* FROM users u JOIN sessions s USING(email) WHERE s.hash=?').get(hash(token));
  check(user,401);
  const {email}=user;
- if(path==='/room'){
-  const {op,code,profile}=data;
-  const member=hash('room:'+email);
-  query('DELETE FROM club WHERE updated<?').run(now-30*86400000);
-  const current=query('SELECT room FROM club WHERE member=?').get(member)?.room;
-  if(op==='leave'){query('DELETE FROM club WHERE member=?').run(member);return {}}
-  if(op==='info')return {code:current||null};
-  check(['create','join','sync'].includes(op));
-  let room=current;
-  if(op==='sync')check(current&&code===current,409);
-  else{
-   check(!current,409);
-   if(op==='create')room=randomBytes(12).toString('hex');
-   else{
-    check(typeof code==='string'&&/^[a-f0-9]{24}$/.test(code));
-    const size=query('SELECT count(*) AS n FROM club WHERE room=?').get(code).n;
-    check(size>0&&size<50,409);room=code
-   }
-  }
-  check(profile&&typeof profile==='object');
-  const {name,goal,pet,color,totals,keys}=profile;
-  check(typeof name==='string'&&name.trim()&&name.length<=22&&typeof goal==='string'&&goal.length<=56);
-  check([pet,color].every(x=>Number.isInteger(x)&&x>=0&&x<6));
-  check(Array.isArray(totals)&&totals.length===3&&totals.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=[1440,10080,44640][i]));
-  check(Array.isArray(keys)&&keys.length===3&&keys.every((v,i)=>typeof v==='string'&&(i===2?/^\d{4}-\d\d$/:/^\d{4}-\d\d-\d\d$/).test(v)));
-  const value=JSON.stringify({name,goal,pet,color,keys,totals,at:now,id:hash(room+member).slice(0,20)});
-  query('INSERT OR REPLACE INTO club VALUES(?,?,?,?)').run(member,room,value,now);
-  return {code:room,peers:query('SELECT profile FROM club WHERE room=? AND member!=?').all(room,member).map(r=>JSON.parse(r.profile))}
- }
+ if(path==='/room')return handleSocial(email,data);
  if(path==='/logout'){query('DELETE FROM sessions WHERE hash=?').run(hash(token));return {}}
+ if(!STRIPE_KEY||!PRICE_ID){check(path==='/account',503);return {billingDisabled:true}}
  if(path==='/portal'){
   check(user.customer);
   return {url:(await stripe('billing_portal/sessions',{customer:user.customer,return_url:APP_URL+'#plus'})).url}
@@ -124,7 +99,7 @@ async function route(path,data,token,ip){
  return {minutes:keys.map(d=>get.get(email,d)?.minutes||0)}
 }
 createServer(async(req,res)=>{
- res.setHeader('Cache-Control','no-store');
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');
  res.setHeader('Content-Type','application/json');
  try{
   check(req.headers.origin===origin,403);
