@@ -133,19 +133,35 @@ function parseRoutine(obj){
  }
  return items
 }
+function planImport(entries,agenda){
+ const known=new Map()
+ for(const [date,list] of Object.entries(agenda))for(const t of list)known.set(t.id,{...t,date})
+ const result=[]
+ for(const row of entries){
+ const previous=known.get(row.id)
+ if(!previous){result.push(row);continue}
+ const signature=t=>JSON.stringify([t.date,t.text??t.title,t.subject||'Geral',!!t.done])
+ if(signature(previous)===signature(row))continue
+ let hash=2166136261
+ for(const ch of row.id+signature(row))hash=Math.imul(hash^ch.codePointAt(0),16777619)
+ const id='copy-'+(hash>>>0).toString(36)
+ if(!known.has(id)&&!entries.some(t=>t.id===id))result.push({...row,id,previous})
+ }
+ return result
+}
 function importRoutine(){
  if(data.session)return toast('Encerre o foco antes de importar.')
  open('Importar rotina','<p>Selecione uma rotina Mimo ou revisão semanal do Preço do Não. Confira o texto das tarefas e deixe valores pessoais de fora.</p><input id="sourceFile" type="file" accept=".json">')
  $('sourceFile').onchange=async e=>{
  try{
  const file=e.target.files[0];if(!file||file.size>1500000)throw Error()
- const root=readRoot(),existing=new Set(Object.values(root.agenda||{}).flat().concat(data.tasks).map(t=>t.id))
- const rows=parseRoutine(JSON.parse(await file.text())).filter(x=>!existing.has(x.id))
+ const entries=parseRoutine(JSON.parse(await file.text()))
+ const rows=planImport(entries,{...readRoot().agenda,...data.later,[day()]:data.tasks})
  if(!rows.length)return open('Sem tarefas novas','<p>Nenhum registro compatível para importar.</p>')
- open('Escolha as tarefas','<div id="importList">'+rows.map((t,i)=>'<label class="import"><input type="checkbox" value="'+i+'">'+t.date+' · '+esc(t.text)+' · '+esc(t.subject)+'</label>').join('')+'</div><button class="prime sp" id="applyImport">Importar seleção</button>')
+ open('Escolha as tarefas','<div id="importList">'+rows.map((t,i)=>'<label class="import"><input type="checkbox" value="'+i+'">'+t.date+' · '+esc(t.text)+' · '+esc(t.subject)+(t.done?' · feita':' · pendente')+(t.previous?'<br>Adicionar cópia e manter a atual de '+esc(t.previous.date)+' · '+esc(t.previous.text??t.previous.title)+' · '+esc(t.previous.subject||'Geral')+(t.previous.done?' · feita':' · pendente'):'')+'</label>').join('')+'</div><button class="prime sp" id="applyImport" >Importar seleção</button>')
  $('applyImport').onclick=()=>{
  const selected=[...document.querySelectorAll('#importList :checked')].map(n=>rows[+n.value])
- if(!selected.length)return
+ if(!selected.length)return toast('Selecione ao menos uma tarefa.')
  try{localStorage.setItem('mimo.before-import',JSON.stringify(readRoot()))}catch{return open('Sem espaço','<p>Importação cancelada. Não foi possível criar a cópia.</p>')}
  const idx=data.idx
  for(const t of selected)schedule(t.date,t.text,t.subject,{id:t.id,done:t.done})
