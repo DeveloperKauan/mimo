@@ -284,3 +284,4 @@ dialog .chips button,.poseTools button{border-radius:6px 16px 6px 16px;font-size
 .plan{margin:14px 0}.plan b{display:block;margin-bottom:8px;overflow-wrap:anywhere}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.calendar button{background:var(--soft);border-radius:4px 12px}.calendar .activeDay{background:var(--blue);color:white}
 dialog p{overflow-wrap:anywhere}#pending{max-height:110px;overflow:auto}.friends .trio .pet{width:min(34%,125px)}
 .import{display:flex;gap:10px;padding:12px 0;overflow-wrap:anywhere}.import input{width:23px;flex:none}#importList{overflow:auto;max-height:50dvh}
+progress{display:block;width:100%;accent-color:var(--blue);margin-bottom:12px}.working .pet{width:88px}.friends .trio .pet:not(:only-child){width:min(28%,112px)}

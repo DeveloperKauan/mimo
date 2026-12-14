@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import vm from 'node:vm'
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const storage=new Map()
+const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
+const key='mimo-focus-native-v1'
+const NOW=Date.now()
+let now=NOW
+class Clock extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
+function instance(){
+ const context=vm.createContext({window:{addEventListener(){}},navigator:{},btoa,atob,TextEncoder,TextDecoder,URL,location:{href:'https://example.org/mimo/diario/'},localStorage,setInterval(){},crypto,Date:Clock,toast(){},closeSheet(){},render(){}})
+ const run=code=>vm.runInContext(code,context)
+ for(const path of ['quality','rotina','vida','turma'])run(read('diario/'+path+'.js'))
+ return run
+}
+const today=instance()('day()')
+const old={version:1,xp:20,history:[],ritual:{date:today,items:[{id:'abc',text:'Leitura',done:false}]},world:{coins:10,earned:10,owned:['original'],ledger:[]}}
+localStorage.setItem(key,JSON.stringify(old))
+const a=instance(),b=instance()
+assert.equal(a('data.tasks[0].title'),'Leitura')
+assert.equal(a("data.session={id:'s1',date:day(),end:Date.now()+60000};save()"),true)
+assert.equal(b('save()'),false)
+assert.equal(b('data.session.id'),'s1')
+a("data.session=null;save({id:'s1',type:'focus',at:Date.now(),subject:'Geral',xp:10,minutes:1,seconds:60})")
+b("save({id:'s1',type:'focus',at:Date.now(),subject:'Geral',xp:10,minutes:1,seconds:60})")
+const root=JSON.parse(storage.get(key))
+assert.equal(root.history.length,1)
+assert.equal(root.xp,30)
+assert.equal(root.world.coins,12)
+assert.deepEqual(root.world.owned,['original'])
+assert.equal(a('focusSeries().observations.focus[0].value'),1)
+a("schedule(day(1),'Lista','Probabilidade');save()")
+now+=86400000
+assert.equal(instance()('data.tasks[0].title'),'Lista')
+assert.equal(instance()('data.logs.length'),1)
+const test=instance()
+assert.equal(test("parseRoutine({schema:'preco-do-nao.weekly-review/1',entries:[{goal:'Renda',date:day(),area:'money'},{goal:'Lista',date:day(),area:'knowledge',salary:800}]}).length"),1)
+assert.throws(()=>test("parseRoutine({schema:'full-backup',entries:[]})"))
+assert.equal(test("Quality.baseline([],day()).ok"),false)
+assert.equal(test("Quality.baseline(Array.from({length:20},(_,i)=>({date:day(i-19),value:i+1})),day()).ok"),true)
+const assets=JSON.parse(read('sw.js').match(/const DAILY=(\[.*?\]);/)[1])
+for(const p of assets)assert(existsSync(new URL('../'+p,import.meta.url)),p)
+for(const [,p] of read('diario/index.html').matchAll(/script src="([^"]+)"/g))assert(assets.includes('./diario/'+p))
+console.log('OK · histórico, retomada, duas abas, virada do dia, privacidade, qualidade e cache')
+const url=test("cardURL(makeCard({id:'0123456789abcdefabcd',name:'João',goal:'Um dia',pet:0,color:0}))")
+const payload=JSON.parse(Buffer.from(url.split('#card=')[1],'base64').toString())
+assert.equal(payload.name,'João')
+for(const field of ['tasks','check','notes','sleep','history','xp','world','salary'])assert(!(field in payload))
+assert.equal(test('decodeCard('+JSON.stringify(url)+').name'),'João')
+assert.throws(()=>test("decodeCard('bad')"))
+assert.throws(()=>test("decodeCard(cardURL({...makeCard(getClub().me),totals:[99999,2,3]}))"))

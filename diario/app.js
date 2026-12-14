@@ -186,3 +186,5 @@ function showPose(pose){
 }
 for(const b of document.querySelectorAll('[data-pose]'))b.onclick=()=>showPose(b.dataset.pose)
 showPose('run')
+
+window.addEventListener('hashchange',incoming);incoming()

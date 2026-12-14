@@ -85,14 +85,6 @@ function downloadFile(name,body){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 function exportWeek(){downloadFile('Mimo-'+day()+'.md','# Minha semana no Mimo\n\n'+weekly().map(x=>'- '+x.date+' · '+duration(x.seconds)+' · '+x.completed+' tarefas concluídas').join('\n'))}
-function renderClub(){
- const club=JSON.parse(localStorage.getItem('mimo.club.1')||'{}')
- const groups=club.groups||[],group=groups[Number(data.group||0)-1],range=data.range??1
- const monday=day(-((new Date().getDay()+6)%7)),keys=[day(),monday,day().slice(0,7)]
- const me={self:true,name:'Você',sec:data.logs.filter(x=>x.day>=keys[range]&&x.day<=day()).reduce((s,l)=>s+l.sec,0)}
- const people=[me,...(club.friends||[]).filter(p=>!group||group.members.includes(p.id)).map(p=>({name:p.name,sec:p.keys?.[range]===keys[range]?Math.round(p.totals[range]*60):-1} ))].sort((a,b)=>b.sec-a.sec)
- $('body').innerHTML='<h1>Turma</h1><p class="sub">Tempo dos cartões recebidos. Atualize os cartões para comparar.</p><select aria-label="Turma" onchange="data.group=+this.value;save();group()">'+['Amigos',...groups.map(g=>g.title)].map((name,i)=>'<option value="'+i+'" '+(data.group===i?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select><div class="chips">'+['Hoje','Semana','Mês'].map((n,i)=>'<button aria-label="Período · '+n+'" aria-pressed="'+(range===i)+'" onclick="data.range='+i+';save();group()">'+n+'</button>').join('')+'</div><div class="friends"><div class="land"></div>'+MimoArt.sky()+'<div class="trio">'+pet()+'</div></div><div class="collective"><b>Tempo juntos</b><h1>'+duration(people.reduce((s,p)=>s+Math.max(0,p.sec),0))+'</h1></div>'+people.map((p,i)=>'<div class="row"><b>'+(p.sec<0?'–':people.findIndex(a=>a.sec===p.sec)+1)+'</b><div>'+esc(p.name)+'</div><b>'+(p.sec<0?'Atualizar':duration(p.sec))+'</b></div>').join('')+'<a class="prime sp" href="../foco.html#turma">Cartões, amigos e grupos</a><button class="plain" onclick="go(&quot;today&quot;)">'+(data.session?'Voltar ao foco':'Estudar agora')+'</button>'
-}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})
 function profile(){
  open('Perfil e dados','<p class="sub">O diário fica neste navegador. Guarde uma cópia antes de trocar de aparelho.</p><div class="extras">'+action('Exportar rotina','exportRoutine()')+action('Importar rotina','importRoutine()')+(localStorage.getItem('mimo.before-import')?action('Desfazer última importação','undoImport()'):'')+'<a href="../foco.html#perfil">Perfil, inventário e backup completo ↗</a><a href="../foco.html#plus">Mimo Plus ↗</a><a href="#marca" onclick="closeSheet()">Identidade visual</a></div>')
