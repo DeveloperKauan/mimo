@@ -109,9 +109,10 @@ function durationPick(demo=false){
 function start(i){data.idx=i;toggle()}
 function toggle(){
  const s=data.session
+ if(!s&&!local)return toast('Armazenamento indisponível. Libere espaço e recarregue.')
  if(!s&&local&&readRoot().timer?.end)return open('Bloco em andamento','<a href="../foco.html" class="prime">Voltar ao bloco anterior</a>')
  if(!s)data.session={id:uid(),date:day(),end:Date.now()+data.min*60000}
- else if(s.end){s.left=left();s.end=0}
+ else if(s.end){if(!left())return record(true);s.left=left();s.end=0}
  else s.end=Date.now()+s.left*1000
  save();render(data.session.end?'starting':'resting')
 }
@@ -128,12 +129,12 @@ function discard(){data.session=null;save();closeSheet();render()}
 function record(full){
  if(!data.session)return
  const sec=data.min*60-left(),t=task()
- const session=data.session
+ const session=data.session,previousRevision=data.revision
  const entry=sec?{id:session.id,type:'focus',at:full?session.end||Date.now():Date.now(),subject:t?.subject||'Foco livre',task:t?.title||'Foco livre',seconds:sec,minutes:sec/60,xp:full?10:0}:null
  data.session=null
- if(!save(entry)){if(data.session===null&&local&&readRoot().diario?.session?.id===session.id){data.session={...session,left:1,end:0};render()}return}
+ if(!save(entry)){if(!data.session&&data.revision===previousRevision){data.session={...session,left:Math.max(1,data.min*60-sec),end:0};render()}return}
  render()
- const linked=t&&data.tasks.some(x=>x.id===t.id)
+ const linked=t&&task()?.id===t.id
  open(full?'Bloco completo!':'Bloco encerrado',(sec?'<div class="celebrate">'+MimoArt.burst()+sprite('yay')+'</div>':'')+'<p class="sub">'+(sec?'Tempo salvo em '+esc(t?.subject||'Foco livre')+' · '+duration(sec):'Sem tempo registrado.')+'</p>'+(linked?'<button class="prime" onclick="mark(data.idx);closeSheet()">Concluir tarefa</button><button class="plain" onclick="tomorrow()">Continuar depois</button>':'<button class="prime" onclick="closeSheet()">Pronto</button>'))
 }
 function mood(){open('Como você está?','<div class="moodPingo">'+sprite('rest')+'</div><div class="chips feelings">'+['com energia','bem','na média','sem energia'].map(m=>'<button data-mood="'+m+'" aria-pressed="'+(data.check?.day===day()&&m===data.check.mood)+'">'+m+'</button>').join('')+'</div><small>Esta resposta fica só neste aparelho.</small>');$('sheet').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{data.check={...data.check,day:day(),mood:b.dataset.mood};save();closeSheet();render('checked')})}

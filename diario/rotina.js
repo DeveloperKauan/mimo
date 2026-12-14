@@ -17,8 +17,10 @@ function loadDay(root){
  const idx=tasks.findIndex(t=>t.id===d.selected)
  return {...d,date,tasks,logs,idx:idx>=0?idx:d.selected===null&&date===d.date?-1:tasks.findIndex(t=>!t.done),checks:d.checks||{},check:d.checks?.[day()],min:d.min||25,plans:d.plans||[],later:d.later||{},habits:d.habits||{},revision:d.revision||0}
 }
+function daySignature(root,d){return JSON.stringify([root.ritual?.date===d?root.ritual.items:root.agenda?.[d],root.timer?.end])}
+let snapshot
 let data,page='today',msgs,local=true
-try{data=loadDay(readRoot())}catch{local=false;data=loadDay({history:[]})}
+try{const root=readRoot();data=loadDay(root);snapshot=daySignature(root,data.date)}catch{local=false;data=loadDay({history:[]})}
 function credit(root,entry){
  if(root.history.some(x=>x.id===entry.id))return
  root.history.push(entry)
@@ -34,8 +36,8 @@ function save(entry){
  try{
  if(!local)throw Error()
  const root=readRoot()
- if((root.diario?.revision||0)!==data.revision){
- data=loadDay(root);closeSheet();render();toast('Atualizado em outra janela. Confira e tente de novo.');return false
+ if(daySignature(root,data.date)!==snapshot||(root.diario?.revision||0)!==data.revision){
+ data=loadDay(root);snapshot=daySignature(root,data.date);closeSheet();render();toast('Atualizado em outra janela. Confira e tente de novo.');return false
  }
  if(entry)credit(root,entry)
  const {tasks,logs,idx,check,...rest}=data
@@ -51,14 +53,15 @@ function save(entry){
  localStorage.setItem(key,JSON.stringify(root))
  data.revision++;data.later={}
  if(entry||(!data.session&&data.date!==day()))data=loadDay(root)
+ snapshot=daySignature(root,data.date)
  return true
  }catch{toast('Não foi possível salvar. Verifique o espaço no aparelho.');return false}
 }
 function refreshDay(){
  if(!local)return
  try{const root=readRoot()
- if((root.diario?.revision||0)!==data.revision||(!data.session&&data.date!==day())){
- data=loadDay(root);closeSheet();render()
+ if(daySignature(root,data.date)!==snapshot||(root.diario?.revision||0)!==data.revision||(!data.session&&data.date!==day())){
+ data=loadDay(root);snapshot=daySignature(root,data.date);closeSheet();render()
  }}catch{toast('Dados indisponíveis neste navegador.')}
 }
 window.addEventListener('storage',e=>{if(e.key===key)refreshDay()})

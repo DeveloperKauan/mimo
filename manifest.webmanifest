@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "Mimo World — foco e companhia",
+  "name": "Mimo · Clube de estudos",
   "short_name": "Mimo",
   "lang": "pt-BR",
-  "start_url": "./foco.html",
+  "start_url": "./diario/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#edf3f1",
-  "theme_color": "#e8f0f0",
+  "background_color": "#FAFAF7",
+  "theme_color": "#FAFAF7",
   "icons": [
     {
       "src": "icon-192.png?v=6",

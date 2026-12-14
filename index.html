@@ -3,48 +3,70 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mimo · Estude com a sua turma</title>
 <meta name="description" content="Cronômetro de foco, mascotes e rankings com amigos. Monte seu perfil e acompanhe seus estudos com o Mimo.">
-<meta name="theme-color" content="#f8faf4">
+<meta name="theme-color" content="#fafaf7">
 <meta property="og:image" content="https://developerkauan.github.io/mimo/models/reef.webp">
 <link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
 <script>
 try{
  if(['#plus','#unlock','#app'].includes(location.hash)||location.hash.startsWith('#card=')||
- (!location.hash&&!location.search&&(localStorage.getItem('mimo-focus-native-v1')||matchMedia('(display-mode: standalone)').matches)))location.replace('./foco.html'+location.hash)
+ (!location.hash&&!location.search&&(localStorage.getItem('mimo-focus-native-v1')||matchMedia('(display-mode: standalone)').matches)))location.replace(location.hash?'./foco.html'+location.hash:'./diario/')
 }catch{}
 </script>
 <style>
 @font-face{font-family:Jakarta;src:url(models/plus-jakarta-sans.woff2);font-weight:200 800;font-display:swap}
 @font-face{font-family:Nunito;src:url(models/nunito.woff2);font-weight:200 1000;font-display:swap}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:20px}body{--ink:#102f34;--pine:#00695c;margin:0;font:550 17px/1.6 Jakarta,sans-serif;color:var(--ink);background:#f9faf4}a{text-decoration:none;color:inherit}a:hover{text-decoration:underline}nav,header,main,footer{width:min(1160px,91%);margin:auto}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:20px}body{--ink:#101126;--pine:#403bfa;margin:0;font:550 17px/1.6 Jakarta,sans-serif;color:var(--ink);background:#fafaf7}a{text-decoration:none;color:inherit}a:hover{text-decoration:underline}nav,header,main,footer{width:min(1160px,91%);margin:auto}
 nav,footer,.links,.logo,.cta,.actions{display:flex;align-items:center;gap:28px}nav,footer{justify-content:space-between;padding:24px 0;font-size:15px;font-weight:750}
-.logo{gap:4px;font:1000 39px/1 Nunito,sans-serif;letter-spacing:-.08em}.logo img{width:52px}.cta{display:inline-flex;justify-content:center;background:var(--ink);color:white;padding:15px 24px;border-radius:50px;font-weight:750;gap:16px;transition:transform .25s,background .25s}.cta:hover{background:#00695c;transform:translateY(-3px);text-decoration:none}.cta svg{width:19px}
+.logo{gap:4px;font:1000 39px/1 Nunito,sans-serif;letter-spacing:-.08em}.logo img{width:52px}.cta{display:inline-flex;justify-content:center;background:var(--ink);color:white;padding:15px 24px;border-radius:50px;font-weight:750;gap:16px;transition:transform .25s,background .25s}.cta:hover{background:#403bfa;transform:translateY(-3px);text-decoration:none}.cta svg{width:19px}
 nav .cta{padding:11px 21px}
 header{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;padding:3vw 0 6vw}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Nunito,sans-serif;letter-spacing:-.06em;font-weight:1000;line-height:1.01;text-wrap:balance}h1{font-size:clamp(42px,6.1vw,82px)}h1 span{color:var(--pine);position:relative;white-space:nowrap}h1 svg{position:absolute;left:0;bottom:-5%;width:100%;z-index:-1}
 p{max-width:455px;color:#405e5e;font-size:clamp(16px,1.45vw,20px);margin:26px 0}
 .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:800;color:var(--pine);margin-bottom:18px}
-.art{position:relative;isolation:isolate}.art:before{content:'';inset:4% 0;background:linear-gradient(155deg,#dcf8eb,#89d9c8);position:absolute;border-radius:51% 49% 44% 56%/60% 40% 60% 40%;z-index:-1;transform:rotate(-9deg)}
-.art img{width:100%;display:block;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 20px 14px #18474720)}
+.art{position:relative;isolation:isolate}.art:before{content:'';inset:4% 0;background:linear-gradient(155deg,#ededff,#89d9c8);position:absolute;border-radius:51% 49% 44% 56%/60% 40% 60% 40%;z-index:-1;transform:rotate(-9deg)}
+.art img{width:100%;display:block;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 20px 14px #403bfa20)}
 @keyframes bob{50%{transform:translateY(-2%)}}
-.pill{position:absolute;top:10%;right:4%;padding:9px 18px;background:#ffffffda;border:1px solid #fff;backdrop-filter:blur(12px);border-radius:50px;box-shadow:0 8px 25px #125e591c;font:900 18px Nunito,sans-serif;transform:rotate(6deg)}
+.pill{position:absolute;top:10%;right:4%;padding:9px 18px;background:#ffffffda;border:1px solid #fff;backdrop-filter:blur(12px);border-radius:50px;box-shadow:0 8px 25px #403bfa1c;font:900 18px Nunito,sans-serif;transform:rotate(6deg)}
 .pill:last-child{top:auto;right:auto;bottom:11%;left:1%;transform:rotate(-6deg)}
 .actions{font-size:16px;font-weight:800}.actions>a:last-child{border-bottom:2px solid #9ac4b8}
 h2{font-size:clamp(38px,4.3vw,64px)}section{padding:clamp(28px,5vw,72px);border-radius:48px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw}
-#turma{background:#123c3b;color:white}#turma p{color:#d4e7dc}#turma .eyebrow{color:#a1ebcc}#turma .cta{background:#baf5c7;color:#153a37}
+#turma{background:#403bfa;color:white}#turma p{color:#ededff}#turma .eyebrow{color:#ffec45}#turma .cta{background:#ffec45;color:#101126}
 .board{background:#fafbf7;color:var(--ink);border-radius:30px;padding:24px;transform:rotate(2deg);box-shadow:0 12px 0 #86c9b8}
 .board h3{font-size:26px}.board small{color:#557573;font-size:13px}
-.row{display:flex;gap:10px;align-items:center;padding:7px;font-weight:800;font-size:16px;border-radius:16px}.row img{width:56px}.row b{margin-left:auto}.row:nth-last-child(2){background:#dcf5e9}
-#perfil{padding-block:9vw}.pets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pets a{border-radius:32%;background:#d5f2e8;display:block;transition:transform .25s}.pets img{width:100%;display:block}.pets a:nth-child(2n){background:#ffe4bf}.pets a:nth-child(3n){background:#e6e4ff}.pets a:hover{transform:rotate(-7deg) scale(1.08)}
+.row{display:flex;gap:10px;align-items:center;padding:7px;font-weight:800;font-size:16px;border-radius:16px}.row img{width:56px}.row b{margin-left:auto}.row:nth-last-child(2){background:#ededff}
+#perfil{padding-block:9vw}.pets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pets a{border-radius:32%;background:#ededff;display:block;transition:transform .25s}.pets img{width:100%;display:block}.pets a:nth-child(2n){background:#ffe4bf}.pets a:nth-child(3n){background:#e6e4ff}.pets a:hover{transform:rotate(-7deg) scale(1.08)}
 footer{border-top:1px solid #c1d6cf;flex-wrap:wrap}
 @media(max-width:760px){.links{display:none}nav{padding:16px 0}.logo{font-size:32px}.logo img{width:42px}nav .cta{font-size:14px}header,section{grid-template-columns:1fr;text-align:center}header{padding:30px 0 58px}h1{font-size:clamp(38px,11.7vw,66px)}p{margin:19px auto}.actions{justify-content:center;gap:18px;font-size:14px}.cta{padding:13px 17px}.art{width:min(94%,430px);margin:20px auto 0}.pill{font-size:14px;padding:7px 13px}.eyebrow{font-size:10px;margin-bottom:12px}section{padding:38px 18px;border-radius:30px;gap:36px}.board{text-align:left;padding:15px;transform:none}.row{font-size:14px;gap:5px}.row img{width:42px}#perfil{padding-block:65px}.pets{order:2}footer{gap:12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@font-face{font-family:Display;src:url(diario/Fraunces_700Bold_Italic.ttf);font-weight:700;font-style:italic}
+@font-face{font-family:DM;src:url(diario/DMSans_400Regular.ttf)}
+@font-face{font-family:DM;src:url(diario/DMSans_700Bold.ttf);font-weight:700}
+body{font-family:DM,sans-serif;font-weight:400}.logo img{width:96px}h1,h2{font:italic 700 clamp(44px,6vw,89px)/1.04 Display;letter-spacing:-.045em}h2{font-size:clamp(36px,4vw,66px)}
+.cta{background:#403bfa;box-shadow:0 4px #aaaaff,0 6px var(--ink);border:2px solid var(--ink);border-radius:8px 26px}.art:before{display:none}
+.art{aspect-ratio:1.2}.lake{position:absolute;inset:4%;background:url(diario/horizonte.webp) 60% center/cover;filter:url(#azul-mimo);border-radius:55% 45% 33% 67%/60% 52% 48% 40%}
+.pingo{position:absolute;width:65%;aspect-ratio:1;left:12%;bottom:3%;background:url(diario/mimo.webp) 0 0/200% 200%;filter:drop-shadow(2px 3px white)}
+.pill{font-weight:700;color:#101126;background:#ffec45;border-radius:6px 20px}
+@media(prefers-reduced-motion:no-preference){.pingo{animation:bob 3s ease-in-out infinite}}
 </style></head>
-<body id="inicio"><nav><a class="logo" href="#inicio"><img src="models/0.webp" alt="">mimo.</a><div class="links"><a href="#turma">Ranking</a><a href="#perfil">Mascotes</a></div><a class="cta" href="foco.html">Abrir Mimo ↗︎</a></nav>
+<body id="inicio">
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<filter id="azul-mimo" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values=".28 .77 -.05 0 0  .28 .77 -.05 0 0  .28 .77 -.05 0 0  0 0 0 1 0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues=".03 .04 .06 .07 .08 .1 .12 .14 .17 .20 .25 .29 .32 .37 .47 .61 .86 1 1 1 1"/>
+<feFuncG type="table" tableValues=".03 .04 .06 .07 .09 .12 .14 .17 .19 .21 .23 .32 .41 .50 .61 .73 .86 .93 .93 .97 1"/>
+<feFuncB type="table" tableValues=".1 .12 .15 .19 .27 .37 .49 .63 .76 .88 .98 1 1 1 1 1 1 .27 .27 .67 1"/>
+</feComponentTransfer>
+</filter>
+</defs>
+</svg>
+<nav><a class="logo" href="#inicio"><img src="diario/marca.svg" alt="Mimo"></a><div class="links"><a href="#turma">Ranking</a><a href="#perfil">Mascotes</a></div><a class="cta" href="diario/">Abrir Mimo ↗︎</a></nav>
 <header><div><div class="eyebrow">Cronômetro de estudos</div>
-<h1>Seu foco em <br><span>boa companhia.<svg viewBox="0 0 400 20" aria-hidden="true"><path d="M7 13 Q166 -3 391 12" fill="none" stroke="#ffb44d" stroke-width="11" stroke-linecap="round"/></svg></span></h1>
+<h1>Seu foco em <br><span>boa companhia.<svg viewBox="0 0 400 20" aria-hidden="true"><path d="M7 13 Q166 -3 391 12" fill="none" stroke="#ffec45" stroke-width="11" stroke-linecap="round"/></svg></span></h1>
 <p>Escolha uma tarefa, ligue o timer e ganhe moedas para cuidar do seu mundo. Convide a turma para estudar junto.</p>
-<div class="actions"><a class="cta" href="foco.html">Começar grátis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a href="#turma">Ver ranking</a></div></div>
-<div class="art"><img src="models/reef.webp" fetchpriority="high" width="1080" height="1080" style="height:auto" alt="Peixinho de fones de ouvido sobre livros ao lado de um despertador"><span class="pill">25:00 &nbsp; foco</span><span class="pill">✦ &nbsp; +60 moedas</span></div></header>
+<div class="actions"><a class="cta" href="diario/">Começar grátis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a href="#turma">Ver ranking</a></div></div>
+<div class="art"><div class="lake"></div><div class="pingo" role="img" aria-label="Pingo correndo à beira do lago"></div><span class="pill">25:00</span><span class="pill">No seu ritmo.</span></div></header>
 <main><section id="turma"><div><div class="eyebrow">Ranking de amigos</div><h2>Quem puxou a turma hoje?</h2><p>Troquem cartões de foco para comparar os minutos do dia, da semana e do mês. Só entra no seu ranking quem você adicionar.</p><a class="cta" href="foco.html#turma">Montar minha turma ↗︎</a></div>
 <div class="board"><h3>Turma da biblioteca</h3><small>Esta semana · exemplo</small><div class="row">1<img src="models/1.webp" alt="">Bia<b>5h 20</b></div><div class="row">2<img src="models/0.webp" alt="">Você<b>4h 45</b></div><div class="row">3<img src="models/4.webp" alt="">Gui<b>3h 10</b></div></div></section>
 <section id="perfil"><div class="pets">
@@ -55,4 +77,4 @@ footer{border-top:1px solid #c1d6cf;flex-wrap:wrap}
 <a href='foco.html#pet=4'><img src='models/4.webp' alt='Escolher avatar 5'></a>
 <a href='foco.html#pet=5'><img src='models/5.webp' alt='Escolher avatar 6'></a>
 </div><div><div class="eyebrow">Seu perfil</div><h2>Qual deles é a sua cara?</h2><p>Escolha um avatar, uma cor e um lema. Seu cartão mostra o seu estilo e seus minutos de foco. Suas tarefas ficam com você.</p><a class="cta" href="foco.html#perfil">Criar meu perfil ↗︎</a></div></section></main>
-<footer><a class="logo" href="#inicio">mimo.</a><a href="#inicio">Voltar ao topo ↑</a><a href="foco.html">Abrir o app ↗︎</a></footer></body></html>
+<footer><a class="logo" href="#inicio">mimo.</a><a href="#inicio">Voltar ao topo ↑</a><a href="diario/">Abrir o app ↗︎</a></footer></body></html>
