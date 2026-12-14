@@ -15,7 +15,7 @@ function loadDay(root){
  const tasks=(root.ritual?.date===date?root.ritual.items:root.agenda?.[date]||[]).map(t=>({...t,title:t.text,subject:t.subject||'Geral'}))
  const logs=root.history.filter(h=>h.type==='focus').map(h=>({day:localDate(new Date(h.at)),sec:h.seconds??Math.round(h.minutes*60),subject:h.subject||'Geral'}))
  const idx=tasks.findIndex(t=>t.id===d.selected)
- return {...d,date,tasks,logs,idx:idx>=0?idx:d.selected===null&&date===d.date?-1:tasks.findIndex(t=>!t.done),checks:d.checks||{},check:d.checks?.[day()],min:d.min||25,plans:d.plans||[],later:d.later||{},habits:d.habits||{},revision:d.revision||0}
+ return {...d,animal:[0,1,2].includes(d.animal)?d.animal:0,look:[0,1,2].includes(d.look)?d.look:1,date,tasks,logs,idx:idx>=0?idx:d.selected===null&&date===d.date?-1:tasks.findIndex(t=>!t.done),checks:d.checks||{},check:d.checks?.[day()],min:Number.isInteger(d.min)&&d.min>0&&d.min<=99?d.min:25,plans:Array.isArray(d.plans)?d.plans:[],later:d.later||{},habits:d.habits||{},revision:d.revision||0}
 }
 function daySignature(root,d){return JSON.stringify([root.ritual?.date===d?root.ritual.items:root.agenda?.[d],root.timer?.end])}
 let snapshot

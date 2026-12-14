@@ -285,3 +285,9 @@ dialog .chips button,.poseTools button{border-radius:6px 16px 6px 16px;font-size
 dialog p{overflow-wrap:anywhere}#pending{max-height:110px;overflow:auto}.friends .trio .pet{width:min(34%,125px)}
 .import{display:flex;gap:10px;padding:12px 0;overflow-wrap:anywhere}.import input{width:23px;flex:none}#importList{overflow:auto;max-height:50dvh}
 progress{display:block;width:100%;accent-color:var(--blue);margin-bottom:12px}.working .pet{width:88px}.friends .trio .pet:not(:only-child){width:min(28%,112px)}
+textarea{display:block;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;resize:vertical;margin:6px 0 12px;font-size:16px}
+summary{cursor:pointer;padding:14px 0;color:var(--blue);font-weight:bold}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.prompt{background:var(--soft);padding:12px 16px 4px;border-radius:4px 24px;margin-top:12px;overflow-wrap:anywhere}
+.prompt b{display:block}.prompt>div{display:flex;justify-content:space-between}.prompt button:first-child{color:var(--blue)}
+.route{overflow-wrap:anywhere}#sheet .route{margin-top:6px}.plan p{margin-bottom:10px}

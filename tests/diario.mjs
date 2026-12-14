@@ -11,7 +11,7 @@ class Clock extends Date{constructor(...args){super(...(args.length?args:[now]))
 function instance(){
  const context=vm.createContext({window:{addEventListener(){}},navigator:{},btoa,atob,TextEncoder,TextDecoder,URL,location:{href:'https://example.org/mimo/diario/'},localStorage,setInterval(){},crypto,Date:Clock,toast(){},closeSheet(){},render(){}})
  const run=code=>vm.runInContext(code,context)
- for(const path of ['quality','rotina','vida','turma'])run(read('diario/'+path+'.js'))
+ for(const path of ['quality','rotina','vida','rede','turma'])run(read('diario/'+path+'.js'))
  return run
 }
 const today=instance()('day()')
@@ -50,3 +50,11 @@ for(const field of ['tasks','check','notes','sleep','history','xp','world','sala
 assert.equal(test('decodeCard('+JSON.stringify(url)+').name'),'João')
 assert.throws(()=>test("decodeCard('bad')"))
 assert.throws(()=>test("decodeCard(cardURL({...makeCard(getClub().me),totals:[99999,2,3]}))"))
+const {candidates}=await import('../tools/exportar-rotina.mjs')
+const clean=candidates({version:2,cfg:{salary:987654},daily:{entries:[
+ {area:'money',goal:'Conta',date:today},{area:'other',goal:'Salário R$ 987654',date:today},
+ {area:'technical',goal:'Exercícios',date:today,evidence:'987654',next:'987654',status:'done'}]}})
+assert.equal(clean.length,1)
+assert(!JSON.stringify(clean).includes('987654'))
+assert.equal(test('parseRoutine('+JSON.stringify({schema:'mimo.routine/1',entries:clean})+')[0].text'),'Exercícios')
+assert.equal(test('parseRoutine('+JSON.stringify({schema:'mimo.routine/1',entries:clean.concat(clean)})+').length'),1)

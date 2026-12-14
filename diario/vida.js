@@ -1,7 +1,7 @@
 const action=(label,call)=>'<button class="route" onclick="'+esc(call)+'">'+esc(label)+icon('next')+'</button>'
 function homeExtras(){
  
- return '<section class="extras">'+action('Agenda · planejar outro dia','agenda()')+action('Sono e energia','health()')+action('Projetos e hábitos','projects()')+'<a href="../foco.html#unlock">Desafios e proteção ↗</a>'+action('Perfil e dados','profile()')+'</section>'
+ return reminder()+'<section class="extras">'+action('Agenda · planejar outro dia','agenda()')+action('Diário · sono e energia','health()')+action('Projetos e hábitos','projects()')+'<a href="../foco.html#unlock">Desafios e proteção ↗</a>'+action('Perfil e dados','profile()')+'</section>'
 }
 function sheetForm(title,fields,submit,label='Salvar'){
  open(title,'<form id="entry">'+fields+'<button class="prime sp">'+label+'</button></form>')
@@ -36,31 +36,51 @@ function agenda(date=day(1)){
  schedule(v.date,v.title.trim(),v.subject.trim()||'Geral')
  if(persist())toast('Tarefa agendada')
  },'Agendar')
- const show=d=>{$('pending').innerHTML=(d===day()?data.tasks:readRoot().agenda?.[d]||[]).map(x=>'<p class="sub">'+(x.done?'✓ ':'')+esc(x.title||x.text)+'</p>').join('')||'<p class="sub">Dia livre</p>'}
+ const show=d=>{$('pending').innerHTML=(d===day()?data.tasks:readRoot().agenda?.[d]||[]).map((x,i)=>action((x.done?'✓ ':'')+(x.title||x.text),d===day()?'editTask('+i+')':'editFuture('+i+')')).join('')||'<p class="sub">Dia livre</p>'}
  show(date);$('entry').elements.date.onchange=e=>show(e.target.value)
 }
 function health(){
  const c=data.check||{}
- sheetForm('Como foi seu dia?',field('Horas de sono','sleep',c.sleep??'','type="number" step="0.25" min="0" max="24" inputmode="decimal"')+field('Energia de 1 a 5','energy',c.energy??'','type="number" min="1" max="5" inputmode="numeric"')+field('O que você fez?','note',c.note||'','maxlength="220"'),v=>{
+ sheetForm('Como foi seu dia?',field('Horas de sono','sleep',c.sleep??'','type="number" step="0.25" min="0" max="24" inputmode="decimal"')+field('Energia de 1 a 5','energy',c.energy??'','type="number" min="1" max="5" inputmode="numeric"')+memo('O que você fez?', 'note',c.note)+memo('O que aprendeu?', 'lesson',c.lesson),v=>{
  data.check={...c,day:day(),...v};persist()
  })
 }
 function projects(){
- open('Projetos e hábitos',data.plans.map((p,i)=>'<div class="plan"><b>'+esc(p.kind)+' · '+esc(p.name)+'</b>'+action(p.kind==='Leitura'?'Revisar hoje':'Fazer hoje','usePlan('+i+')')+action('Arquivar','archivePlan('+i+')')+'</div>').join('')+'<button class="prime sp" onclick="newPlan()">Adicionar</button>')
-}
-function newPlan(){
- sheetForm('Novo registro','<label>Tipo<select name="kind"><option>Projeto</option><option>Hábito</option><option>Leitura</option><option>Ideia</option><option>Oportunidade</option></select></label>'+field('Nome','name','','required maxlength="22"')+field('Próximo passo','step'),v=>{
- if(!v.name.trim()||!v.step.trim())return
- data.plans.push({...v,id:uid()});if(save())projects()
+ const allTasks=Object.values(readRoot().agenda||{}).flat()
+ const entries=data.plans.map((p,i)=>{
+ const count=allTasks.filter(t=>t.project===p.id&&t.done).length
+ return '<div class="plan"><small>'+esc(p.kind)+' · '+count+' etapas feitas</small><b>'+esc(p.name)+'</b><p>'+esc(p.step)+'</p>'+action(p.kind==='Leitura'?'Revisar hoje':'Fazer hoje','usePlan('+i+')')+action('Editar e agendar','newPlan('+i+')')+'</div>'
  })
+ open('Projetos e hábitos','<button class="prime" onclick="newPlan()">Adicionar</button>'+entries.join('')+(entries.length?'':'<p class="sub">Escolha um projeto ou hábito e defina um passo pequeno para hoje.</p>'))
 }
-function archivePlan(i){data.plans.splice(i,1);if(save())projects()}
+function memo(label,key,val=''){
+ return '<label>'+label+'<textarea name="'+key+'" maxlength="1600" rows="3">'+esc(val)+'</textarea></label>'
+}
+function newPlan(index=-1){
+ const p=data.plans[index]||{},kinds=['Projeto','Hábito','Leitura','Ideia','Oportunidade','Treino']
+ sheetForm(index<0?'Novo registro':'Editar passo','<label>Tipo<select name="kind">'+kinds.map(k=>'<option '+(p.kind===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label>'+field('Nome','name',p.name,'required maxlength="22"')+field('Próximo passo','step',p.step)+field('Revisão ou reteste','due',p.due,'type="date"')+'<details><summary>Fonte, hipótese e aprendizado</summary>'+field('Fonte','source',p.source,'maxlength="300"')+memo('O que quer testar?', 'hypothesis',p.hypothesis)+memo('Resultado e aprendizado','note',p.note)+'</details>',v=>{
+ if(!v.name.trim()||!v.step.trim())return
+ const next={...v,id:p.id||uid()}
+ if(index<0)data.plans.push(next)
+ else data.plans[index]=next
+ if(save()){render();projects()}
+ })
+ if(index>=0)$('sheet').insertAdjacentHTML('beforeend',action('Arquivar','archivePlan('+index+')'))
+}
+function reminder(){
+ const i=data.plans.findIndex(p=>(p.kind==='Hábito'||p.due&&p.due<=day())&&p.skipped!==day()&&!data.tasks.some(t=>t.project===p.id))
+ if(i<0)return ''
+ const p=data.plans[i]
+ return '<div class="prompt"><small>'+esc(p.kind)+' · '+esc(p.name)+'</small><b>'+esc(p.step)+'</b><div><button onclick="usePlan('+i+')">Usar hoje</button><button onclick="skipPlan('+i+')">Agora não</button></div></div>'
+}
+function skipPlan(i){data.plans[i].skipped=day();persist()}
+function archivePlan(i){(data.archived??=[]).push(...data.plans.splice(i,1));if(save()){render();projects()}}
 function usePlan(i){
  const p=data.plans[i],j=data.tasks.findIndex(t=>t.project===p.id)
  if(j<0)schedule(day(),p.step,p.name,{project:p.id})
  else if(data.tasks[j].done)return open('Já feito hoje','<p>Você já concluiu este passo.</p>'+action('Voltar','projects()'))
  else data.idx=j
- if(persist())go('today')
+ if(p.due&&p.due<=day())p.due='';if(persist())go('today')
 }
 function reportExtras(){
  return '<section class="extras">'+action('Últimos 28 dias','calendarView()')+action('Revisão semanal','review()')+action('Comparar semanas e testar mudanças','analysisView()')+action('Projetos, hábitos e leituras','projects()')+action('Perfil e dados','profile()')+'</section>'
@@ -71,15 +91,21 @@ function calendarView(){
 }
 function dayView(d){
  const c=data.checks[d]||{},tasks=readRoot().agenda?.[d]||[]
- open(d.split('-').reverse().join('/'),'<h3>'+duration(total(d))+'</h3>'+data.logs.filter(x=>x.day===d).map(x=>'<p>'+esc(x.subject)+' · '+duration(x.sec)+'</p>').join('')+'<p class="sub">'+esc([c.mood,c.sleep&&c.sleep+' h de sono',c.energy&&'Energia '+c.energy+'/5',c.note].filter(Boolean).join(' · '))+'</p>'+tasks.map(t=>'<p>'+(t.done?'✓ ':'○ ')+esc(t.text)+'</p>').join('')+action('Voltar ao calendário','calendarView()'))
+ open(d.split('-').reverse().join('/'),'<h3>'+duration(total(d))+'</h3>'+data.logs.filter(x=>x.day===d).map(x=>'<p>'+esc(x.subject)+' · '+duration(x.sec)+'</p>').join('')+'<p class="sub">'+esc([c.mood,c.sleep&&c.sleep+' h de sono',c.energy&&'Energia '+c.energy+'/5',c.note,c.lesson].filter(Boolean).join(' · '))+'</p>'+tasks.map(t=>'<p>'+(t.done?'✓ ':'○ ')+esc(t.text)+'</p>').join('')+action('Voltar ao calendário','calendarView()'))
 }
 function weekly(){
- return Array.from({length:7},(_,i)=>day(i-6)).map(date=>({date,seconds:total(date),completed:(readRoot().agenda?.[date]||[]).filter(t=>t.done).length}))
+ const agenda=readRoot().agenda||{}
+ return Array.from({length:7},(_,i)=>day(i-6)).map(date=>({date,seconds:total(date),completed:(agenda[date]||[]).filter(t=>t.done).length}))
 }
 function review(){
  const w=weekly(),valid=w.filter(d=>d.seconds>=300)
  const sum=w.reduce((s,d)=>s+d.seconds,0)
  open('Sua semana','<h3>'+duration(sum)+' de foco</h3><p class="sub">'+valid.length+(valid.length===1?' dia':' dias')+' com pelo menos 5 min · '+w.reduce((s,d)=>s+d.completed,0)+' tarefas feitas</p>'+action('Planejar amanhã','agenda()')+action('Exportar resumo em Markdown','exportWeek()'))
+}
+function backup(){
+ const root={sites:[],flash:[],name:'Mimo',xp:0,settings:{focus:25,short:5,long:15,goal:3,unlock:10,strict:true,sound:true,motion:true},timer:{mode:'focus',remaining:1500,total:1500,end:null,task:''},...readRoot()}
+ open('Cópia privada','<p class="sub">Inclui tarefas, diário, histórico, itens, projetos e preferências. Guarde o arquivo em local privado. Cartões de outras pessoas ficam de fora. Para restaurar, use Ajustes no Mimo clássico.</p><button class="prime" id="backupNow">Baixar JSON</button>')
+ $('backupNow').onclick=()=>downloadFile('Mimo-backup-'+day()+'.json',JSON.stringify(root,null,2))
 }
 function downloadFile(name,body){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -87,7 +113,7 @@ function downloadFile(name,body){
 function exportWeek(){downloadFile('Mimo-'+day()+'.md','# Minha semana no Mimo\n\n'+weekly().map(x=>'- '+x.date+' · '+duration(x.seconds)+' · '+x.completed+' tarefas concluídas').join('\n'))}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})
 function profile(){
- open('Perfil e dados','<p class="sub">O diário fica neste navegador. Guarde uma cópia antes de trocar de aparelho.</p><div class="extras">'+action('Exportar rotina','exportRoutine()')+action('Importar rotina','importRoutine()')+(localStorage.getItem('mimo.before-import')?action('Desfazer última importação','undoImport()'):'')+'<a href="../foco.html#perfil">Perfil, inventário e backup completo ↗</a><a href="../foco.html#plus">Mimo Plus ↗</a><a href="#marca" onclick="closeSheet()">Identidade visual</a></div>')
+ open('Perfil e dados','<p class="sub">O diário fica neste navegador. Guarde uma cópia antes de trocar de aparelho.</p><div class="extras">'+action('Backup privado','backup()')+action('Exportar tarefas','exportRoutine()')+action('Importar rotina','importRoutine()')+(localStorage.getItem('mimo.before-import')?action('Desfazer última importação','undoImport()'):'')+'<a href="../foco.html#perfil">Perfil, inventário e backup completo ↗</a><a href="../foco.html#plus">Mimo Plus ↗</a><a href="#marca" onclick="closeSheet()">Identidade visual</a></div>')
 }
 function exportRoutine(){
  const root=readRoot()
@@ -183,4 +209,21 @@ function undoImport(){
  if(!confirm('Desfazer a última importação de tarefas?'))return
  root.agenda=old.agenda;root.ritual=old.ritual;root.diario.revision++;root.diario.selected=old.diario?.selected
  localStorage.setItem(key,JSON.stringify(root));localStorage.removeItem('mimo.before-import');localStorage.removeItem('mimo.import-check');refreshDay()
+}
+
+function editFuture(i){
+ const date=$('entry').elements.date.value
+ const item=readRoot().agenda?.[date]?.[i]
+ if(!item)return
+ function update(patch){
+ const root=readRoot(),list=root.agenda[date]
+ if(JSON.stringify(list[i])!==JSON.stringify(item)||root.diario?.revision!==data.revision&&root.diario?.revision!=null)return agenda(date)
+ if(patch)list[i]={...item,...patch}
+ else list.splice(i,1)
+ if(root.diario)root.diario.revision++
+ try{localStorage.setItem(key,JSON.stringify(root));refreshDay();agenda(date)}catch{open('Não foi possível salvar','<p>Confira o espaço disponível.</p>')}
+ }
+ sheetForm('Tarefa agendada',field('Tarefa','title',item.text)+field('Matéria','subject',item.subject||'Geral','maxlength="22"'),v=>{if(v.title.trim())update({text:v.title.trim(),title:v.title.trim(),subject:v.subject.trim()||'Geral'})})
+ $('sheet').insertAdjacentHTML('beforeend','<button class="plain discard" id="deleteFuture">Excluir tarefa</button>')
+ $('deleteFuture').onclick=()=>{if(confirm('Excluir esta tarefa?'))update(null)}
 }

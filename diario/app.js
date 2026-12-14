@@ -11,6 +11,7 @@ const task=()=>data.tasks[data.idx],time=n=>[Math.floor(n/60),n%60].map(k=>(''+k
 const total=d=>data.logs.filter(x=>x.day===d).reduce((a,b)=>a+b.sec,0)
 const duration=sec=>sec<60?sec+' s':sec<3600?Math.floor(sec/60)+' min':Math.floor(sec/3600)+'h'+(sec%3600>=60?' '+Math.floor(sec%3600/60)+'min':'')
 function render(effect=''){
+ if(SERVICE_URL)presence()
  const s=data.session,t=task(),n=left()
  document.body.classList.toggle('running',!!s?.end)
  document.body.classList.toggle('inSession',!!s)
@@ -43,6 +44,7 @@ function render(effect=''){
  if(effect)$('body').className=effect
  else $('body').className=''
  if(s)tick()
+ if(effect==='starting'||effect==='resting')$('status').textContent=effect==='starting'?'Foco iniciado':'Foco pausado'
 }
 function navigation(el,current){
  if(el.dataset.tab===current)return
@@ -76,7 +78,7 @@ function editTask(i=-1){
  $('editor').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),x={...t,title:f.get('task').trim(),subject:f.get('subject').trim()||'Geral',done:!!t?.done};if(!x.title)return;if(t)data.tasks[i]=x;else data.tasks.push(x);choose(x.done?data.idx:t?i:data.tasks.length-1)}
  if(t)$('remove').onclick=()=>{if(confirm('Excluir esta tarefa?')){data.tasks.splice(i,1);choose(data.tasks.findIndex(t=>!t.done))}}
 }
-function mark(i){let t=data.tasks[i];t.done=!t.done;if(i===data.idx||data.idx<0)data.idx=data.tasks.findIndex(t=>!t.done);save();render()
+function mark(i){let t=data.tasks[i];t.done=!t.done;$('status').textContent=t.done?'Tarefa concluída':'Tarefa reaberta';if(i===data.idx||data.idx<0)data.idx=data.tasks.findIndex(t=>!t.done);save();render()
  if(t.done&&page==='today'){
  const el=document.querySelectorAll('#body .check')[i]
  if(el){
@@ -106,7 +108,7 @@ function durationPick(demo=false){
  }
  form.onsubmit=e=>{e.preventDefault();apply(+num.value)}
 }
-function start(i){data.idx=i;toggle()}
+function start(i){data.idx=i;toggle();window.scrollTo(0,0)}
 function toggle(){
  const s=data.session
  if(!s&&!local)return toast('Armazenamento indisponível. Libere espaço e recarregue.')
@@ -114,7 +116,8 @@ function toggle(){
  if(!s)data.session={id:uid(),date:day(),end:Date.now()+data.min*60000}
  else if(s.end){if(!left())return record(true);s.left=left();s.end=0}
  else s.end=Date.now()+s.left*1000
- save();render(data.session.end?'starting':'resting')
+ if(!save())return
+ render(data.session.end?'starting':'resting')
 }
 function tick(){
  if(!data.session)return
@@ -156,7 +159,7 @@ function scene(){return '<div class="scene"><div class="land"></div>'+MimoArt.sk
 let draft
 function dress(){
  draft=[data.animal,data.look]
- open('Meu pet','<div id="preview"></div><h3>Companheiro</h3><div id="pickPet" class="choices"></div><h3>Visual</h3><div id="pickLook" class="choices"></div><p class="meta">Prévia gratuita. A escolha aparece também na Turma.</p><button class="prime sp" onclick="equip()">Usar este visual</button>')
+ open('Meu pet','<div id="preview"></div><h3>Companheiro</h3><div id="pickPet" class="choices"></div><h3>Visual</h3><div id="pickLook" class="choices"></div><p class="meta">Seu pet aparece também na Turma. Os três estilos são gratuitos.</p><button class="prime sp" onclick="equip()">Usar este visual</button>')
  selector()
 }
 function selector(){
@@ -166,7 +169,7 @@ function selector(){
  el.innerHTML=list.map((name,i)=>'<button aria-label="'+esc(name)+'" aria-pressed="'+(draft[k]===i)+'" onclick="draft['+k+']='+i+';selector()">'+pet(k?draft[0]:i,k?i:draft[1])+'<span>'+name+'</span></button>').join('')
  })
 }
-function equip(){[data.animal,data.look]=draft;save();closeSheet();render('equipped');toast('Visual equipado')}
+function equip(){[data.animal,data.look]=draft;if(save()){closeSheet();render('equipped');toast('Visual equipado')}}
 function drawPalette(){
  const colors=['#403BFA','#FFEC45','#101126','#FAFAF7']
  one('.colors').innerHTML=['Azul Mimo','Amarelo','Texto','Fundo'].map((n,i)=>{const c=colors[i];return '<button style="background:'+c+';color:'+(i%2?'#101126':'#fff')+'" data-color="'+c+'">'+n+'<span>'+c+'</span></button>'}).join('')
