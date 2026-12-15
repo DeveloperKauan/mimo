@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><title>mimo · Clube de estudos</title><meta name="theme-color" content="#fafaf7"><link href="style.css" rel="stylesheet"></head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<filter id="azul-mimo" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values=".28 .77 -.05 0 0  .28 .77 -.05 0 0  .28 .77 -.05 0 0  0 0 0 1 0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues=".03 .04 .06 .07 .08 .1 .12 .14 .17 .20 .25 .29 .32 .37 .47 .61 .86 1 1 1 1"/>
+<feFuncG type="table" tableValues=".03 .04 .06 .07 .09 .12 .14 .17 .19 .21 .23 .32 .41 .50 .61 .73 .86 .93 .93 .97 1"/>
+<feFuncB type="table" tableValues=".1 .12 .15 .19 .27 .37 .49 .63 .76 .88 .98 1 1 1 1 1 1 .27 .27 .67 1"/>
+</feComponentTransfer>
+</filter>
+</defs>
+</svg>
+<main>
+<aside>
+<div class="land"></div>
+<div class="sideTop"><span>CLUBE DE ESTUDOS</span><a href="#marca">Identidade visual</a></div>
+<div class="poster"><div class="word"></div><div class="tag">No seu ritmo.</div></div>
+<div class="star run"></div>
+
+</aside>
+<div class="shell">
+<section id="app">
+<header><a href="#marca" aria-label="Identidade Mimo"><div class="word"></div></a><div id="headerInfo"></div></header>
+<div id="body"></div>
+<footer id="nav"></footer>
+</section>
+</div>
+</main>
+<section id="marca" hidden>
+<header><div class="word"></div><a href="#app">Testar o app</a></header>
+<article>
+<div class="cover"><div class="land"></div><div><b>CLUBE DE ESTUDOS</b><h1>Seu tempo.<br>Seu pet.<br><em>Seu ritmo.</em></h1></div><div class="star run"></div></div>
+<div class="intro"><h2>Quem abre o Mimo?</h2><div><p>Quem tem vinte minutos até a próxima aula. Quem combina de estudar com amigos e acaba preso no chat. Quem deixou uma questão pela metade ontem.</p><p>Desenhamos para vestibulandos e universitários que estudam pelo celular. A primeira coisa que precisam ver é onde pararam e quanto tempo têm. O grupo dá companhia sem exigir conversa.</p><small>Hipótese de público para validar em testes de uso.</small></div></div>
+<h2>A marca</h2>
+<div class="logos"><div><div class="word"></div></div><div><div class="word"></div></div></div>
+<div class="intro"><h3>O asterisco do i</h3><p>O Pingo nasceu do ponto do i de Mimo. A silhueta de oito pontas conecta o símbolo à assinatura. É o anfitrião que todos reconhecem, mesmo quando cada pessoa escolhe um pet diferente. As letras baixas e arredondadas deixam a assinatura próxima, como um apelido.</p></div>
+<a class="file" href="marca.svg" download>Baixar assinatura SVG</a>
+<h2>Um anfitrião para todos</h2>
+<div class="poses"></div>
+<div class="intro"><h3>O nome dele é Pingo.</h3><p>O Pingo aparece no check-in, acompanha o início do foco, descansa na pausa e comemora cada tarefa concluída. Ele nunca disputa o seu lugar no ranking. Ao começar um bloco, seu pet fica em cena e o relógio ganha prioridade.</p></div>
+<a class="file" href="mimo.webp" download>Baixar as quatro poses em WebP</a>
+<h2>Um pet só seu</h2>
+<div id="animals"></div>
+<div class="intro"><h3>Você escolhe como aparecer.</h3><p>O mesmo pet acompanha seu foco e representa você na turma. Para testar a proposta, todos os visuais estão liberados. A ideia comercial é vender roupas opcionais, mantendo os três animais de base gratuitos e as mesmas regras de ranking para todos.</p></div>
+<a href="pets.webp" download class="file">Baixar os nove visuais em WebP</a>
+<h2>Formas que respondem ao toque</h2>
+<div class="demo"><button class="exampleTimer" onclick="durationPick(true)" aria-label="Testar ajuste de duração"><span id="demoTime">25:00</span><span class="editHint"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="m5 14 10-10a2.8 2.8 0 0 1 4 4L9 18l-6 2 2-6Zm8-8 4 4M5 14l4 4M13 20h8"/></svg>Editar</span></button><button class="prime" onclick="tapDemo(this)">Pressione para testar</button></div>
+<p>Toque nos minutos para ajustar o relógio. Os tempos prontos valem na hora. Para outro tempo, arraste ou digite e toque em Aplicar. Este teste não altera seu foco.</p>
+<h2>Pingo em movimento</h2>
+<div id="pingoDemo" class="working"></div>
+<div class="chips poseTools"><button data-pose="run">Chegar</button><button data-pose="read">Focar</button><button data-pose="rest">Pausar</button><button data-pose="yay">Concluir</button></div>
+<p>Toque para ver cada reação. O Pingo acompanha a mudança de estado e depois fica quieto. A paisagem desacelera enquanto o tempo corre.</p>
+<h2>Do horizonte à navegação</h2>
+<div id="miniNav"></div><p>O sol nasce em Hoje, dois balões se encontram em Turma e a bandeira chega ao topo em Evolução. Toque nos símbolos para testar. Com movimento reduzido, o preenchimento e o texto indicam a seleção.</p>
+<div class="motifs"></div>
+<div class="intro"><h3>Um gesto por vez</h3><p>Os raios chamam para começar. Quando o tempo corre, eles somem e a paisagem desacelera. O brilho que aparece no lago volta na conclusão da tarefa. O traço do horizonte acompanha o histórico da semana.</p></div>
+<h2>O azul do Mimo</h2><div class="colors"></div>
+<p>O azul indica onde tocar. O amarelo acende o sol, o ícone de iniciar e os pequenos sinais de conquista. O texto e o fundo mantêm o contraste para você ler de relance. Toque em uma cor para copiar o código.</p>
+<h2>Tipografia e voz</h2>
+<div class="type"><strong>25:00</strong><div><b>Space Grotesk Bold</b><p>Relógio em primeiro plano, com espaço reservado para manter os controles no lugar.</p></div></div>
+<div class="type"><h3>Mais um bloco?</h3><div><b>Fraunces Bold Italic</b><p>Uma voz mais expressiva para títulos curtos e momentos de celebração.</p></div></div><div class="type"><b>Começar foco</b><div><b>DM Sans Regular e Bold</b><p>Uma pergunta de cada vez. Verbos claros nos botões. Sem bronca por perder um dia.</p></div></div>
+<div class="samples"><div><b>Ao voltar</b><p>Ficou na questão 3. Continuar?</p></div><div><b>No intervalo</b><p>Seu foco está pausado.</p></div><div><b>Com a turma</b><p>A Bia também está estudando.</p></div></div>
+<div class="intro"><h2>O teste da marca</h2><div><p>Comece sem cadastro. Pause para atender uma ligação. Volte para a mesma tarefa e registre o que avançou. Cada uma dessas ações deve funcionar mesmo se o Pingo não carregar.</p><a class="file" href="#app">Abrir protótipo</a></div></div>
+</article>
+</section>
+<span id="status" class="sr" role="status"></span><dialog id="sheet"></dialog><div id="toast" role="status"></div>
+<script src="grafismos.js"></script><script src="rotina.js"></script><script src="quality.js"></script><script src="vida.js"></script><script src="rede.js"></script><script src="turma.js"></script><script src="app.js"></script></body></html>

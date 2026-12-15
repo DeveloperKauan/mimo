@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 245 76">
+<g stroke="#101126" stroke-width="17" stroke-linecap="round" fill="none" stroke-linejoin="round">
+<path d="M10 64V32v12c0-18 28-20 28-1v21-20c0-18 28-20 28-1v21M92 32v32M118 64V32v12c0-18 28-20 28-1v21-20c0-18 28-20 28-1v21"/>
+<circle cx="209" cy="48" r="17"/>
+</g><g stroke="#403BFA" stroke-width="5.5" stroke-linecap="round" transform="rotate(12 92 11)"><path d="M92 4v14m-7-7h14m-12-5 10 10m-10 0 10-10"/></g></svg>
