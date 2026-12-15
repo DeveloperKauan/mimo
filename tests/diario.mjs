@@ -2,6 +2,16 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import vm from 'node:vm'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const startup=read('diario/app.js').split('const $=')[0]
+const registrations=[]
+const mockWorker={register:path=>{
+ registrations.push(new URL(path,'https://example.org/mimo/diario/').href)
+ return Promise.resolve()
+}}
+vm.runInNewContext(startup,{window:{isSecureContext:true},navigator:{serviceWorker:mockWorker}})
+vm.runInNewContext(startup,{window:{isSecureContext:false},navigator:{serviceWorker:mockWorker}})
+vm.runInNewContext(startup,{window:{isSecureContext:true},navigator:{}})
+assert.deepEqual(registrations,['https://example.org/mimo/sw.js'])
 const storage=new Map()
 const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
 const key='mimo-focus-native-v1'
